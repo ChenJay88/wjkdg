@@ -161,7 +161,7 @@
     <div class="feats">
       <div class="feat">
         <div class="fi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-        <b data-i18n="feat1_t">浏览器端加密</b><span data-i18n="feat1_d">AES-256 加密后再上传，服务器看不到内容</span>
+        <b data-i18n="feat1_t">浏览器端加密</b><span data-i18n="feat1_d">加密后再上传，服务器看不到内容</span>
       </div>
       <div class="feat">
         <div class="fi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L19 4m-3.5 3.5L18 10"/></svg></div>
@@ -262,7 +262,7 @@
   </div>
 
   <div class="how">
-    <div class="step"><b><i>01</i><span data-i18n="how1_t">加密</span></b><span data-i18n="how1_d">内容在浏览器里用 AES-256-GCM 加密，密钥由取件码经 PBKDF2 慢速哈希（60 万轮）派生。</span></div>
+    <div class="step"><b><i>01</i><span data-i18n="how1_t">加密</span></b><span data-i18n="how1_d">内容先在你的浏览器里加密，密钥由取件码派生；服务器只存密文，解不开内容。</span></div>
     <div class="step"><b><i>02</i><span data-i18n="how2_t">传输</span></b><span data-i18n="how2_d">密文分片、多连接并行上传，长距离线路也尽量跑满；服务器只保存密文。</span></div>
     <div class="step"><b><i>03</i><span data-i18n="how3_t">清理</span></b><span data-i18n="how3_d">到期自动删除；阅后即焚的件被取走一次后立即销毁，不留副本。</span></div>
   </div>
@@ -287,7 +287,7 @@ const I18N = {
   title: "文件快递柜",
   hero_h1: "传文件，凭<em>取件码</em>取件。",
   hero_p: "文件和文字先在你的浏览器里加密再上传，服务器只存密文。把链接或 6 位取件码发给对方，点开就能取。",
-  feat1_t: "浏览器端加密", feat1_d: "AES-256 加密后再上传，服务器看不到内容",
+  feat1_t: "浏览器端加密", feat1_d: "加密后再上传，服务器看不到内容",
   feat2_t: "取件码即钥匙", feat2_d: "密钥由取件码派生，没码谁也解不开",
   feat3_t: "到期自动销毁", feat3_d: "1 小时到 30 天可选，可设阅后即焚",
   tab_send: "寄 件", tab_pick: "取 件", seg_file: "传文件", seg_text: "传文字",
@@ -299,7 +299,7 @@ const I18N = {
   result_note: "上传成功后会自动把链接和取件码复制到剪贴板（浏览器拦下时点上面的复制按钮）。对方点开链接就能直接下载，也可以只凭取件码在本页「取件」里输码取件。取件码就是钥匙，别发到公开场合。",
   btn_again: "再寄一件", btn_lookup: "查 询", btn_fetch: "取回并解密", copy_text: "复制文字",
   pick_note: "通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。",
-  how1_t: "加密", how1_d: "内容在浏览器里用 AES-256-GCM 加密，密钥由取件码经 PBKDF2 慢速哈希（60 万轮）派生。",
+  how1_t: "加密", how1_d: "内容先在你的浏览器里加密，密钥由取件码派生；服务器只存密文，解不开内容。",
   how2_t: "传输", how2_d: "密文分片、多连接并行上传，长距离线路也尽量跑满；服务器只保存密文。",
   how3_t: "清理", how3_d: "到期自动删除；阅后即焚的件被取走一次后立即销毁，不留副本。",
   footer_left: "文件快递柜 · 服务器只存密文",
@@ -332,7 +332,7 @@ const I18N = {
   title: "文件快遞櫃",
   hero_h1: "傳檔案，憑<em>取件碼</em>取件。",
   hero_p: "檔案和文字先在你的瀏覽器裡加密再上傳，伺服器只存密文。把連結或 6 位取件碼發給對方，點開就能取。",
-  feat1_t: "瀏覽器端加密", feat1_d: "AES-256 加密後再上傳，伺服器看不到內容",
+  feat1_t: "瀏覽器端加密", feat1_d: "加密後再上傳，伺服器看不到內容",
   feat2_t: "取件碼即鑰匙", feat2_d: "金鑰由取件碼派生，沒碼誰也解不開",
   feat3_t: "到期自動銷毀", feat3_d: "1 小時到 30 天可選，可設閱後即焚",
   tab_send: "寄 件", tab_pick: "取 件", seg_file: "傳檔案", seg_text: "傳文字",
@@ -344,7 +344,7 @@ const I18N = {
   result_note: "上傳成功後會自動把連結和取件碼複製到剪貼簿（瀏覽器攔下時點上面的複製按鈕）。對方點開連結就能直接下載，也可以只憑取件碼在本頁「取件」裡輸碼取件。取件碼就是鑰匙，別發到公開場合。",
   btn_again: "再寄一件", btn_lookup: "查 詢", btn_fetch: "取回並解密", copy_text: "複製文字",
   pick_note: "透過取件連結打開本頁時會自動取件：檔案會直接開始下載，文字會直接顯示出來。",
-  how1_t: "加密", how1_d: "內容在瀏覽器裡用 AES-256-GCM 加密，金鑰由取件碼經 PBKDF2 慢速雜湊（60 萬輪）派生。",
+  how1_t: "加密", how1_d: "內容先在你的瀏覽器裡加密，金鑰由取件碼派生；伺服器只存密文，解不開內容。",
   how2_t: "傳輸", how2_d: "密文分片、多連線並行上傳，長距離線路也盡量跑滿；伺服器只保存密文。",
   how3_t: "清理", how3_d: "到期自動刪除；閱後即焚的件被取走一次後立即銷毀，不留副本。",
   footer_left: "文件快遞櫃 · 伺服器只存密文",
@@ -377,7 +377,7 @@ const I18N = {
   title: "Secure File Drop",
   hero_h1: "Send a file. Pick it up with a <em>code</em>.",
   hero_p: "Files and text are encrypted in your browser before upload — the server only stores ciphertext. Send the link or the 6-character pickup code, and the other side just opens it.",
-  feat1_t: "Browser-side encryption", feat1_d: "AES-256 encrypted before upload; the server never sees the content",
+  feat1_t: "Browser-side encryption", feat1_d: "Encrypted before upload; the server never sees the content",
   feat2_t: "The code is the key", feat2_d: "The key is derived from the pickup code — no code, no decryption",
   feat3_t: "Auto-destruct", feat3_d: "Expiry from 1 hour to 30 days, or burn after reading",
   tab_send: "Send", tab_pick: "Pick up", seg_file: "File", seg_text: "Text",
@@ -389,7 +389,7 @@ const I18N = {
   result_note: "The link and code are copied to your clipboard automatically (if the browser blocks that, use the copy button above). The recipient opens the link to download directly, or enters the code on the Pick up tab. The code is the key — don't post it publicly.",
   btn_again: "Send another", btn_lookup: "Look up", btn_fetch: "Fetch & decrypt", copy_text: "Copy text",
   pick_note: "Opening a pickup link fetches automatically: files start downloading, text is shown right away.",
-  how1_t: "Encrypt", how1_d: "Content is encrypted in the browser with AES-256-GCM; the key is derived from the pickup code via PBKDF2 (600,000 rounds).",
+  how1_t: "Encrypt", how1_d: "Content is encrypted in your browser, with the key derived from the pickup code. The server stores ciphertext only and cannot decrypt it.",
   how2_t: "Transfer", how2_d: "Ciphertext is uploaded in chunks over parallel connections to make the most of long-distance links; the server stores ciphertext only.",
   how3_t: "Clean up", how3_d: "Expired items are deleted automatically; burn-after-reading items are destroyed after the first pickup, no copies kept.",
   footer_left: "Secure File Drop · the server stores ciphertext only",
@@ -422,7 +422,7 @@ const I18N = {
   title: "ファイル宅配ボックス",
   hero_h1: "ファイルを送って、<em>受取コード</em>で受け取る。",
   hero_p: "ファイルとテキストはブラウザで暗号化してからアップロードされ、サーバーには暗号文だけが保存されます。リンクか6桁の受取コードを送れば、相手は開くだけで受け取れます。",
-  feat1_t: "ブラウザで暗号化", feat1_d: "AES-256で暗号化してから送信。サーバーは中身を見られません",
+  feat1_t: "ブラウザで暗号化", feat1_d: "暗号化してから送信。サーバーは中身を見られません",
   feat2_t: "コードが鍵", feat2_d: "鍵は受取コードから生成。コードがなければ復号できません",
   feat3_t: "期限で自動消去", feat3_d: "1時間から30日まで。読み取り後消去も可能",
   tab_send: "送る", tab_pick: "受け取る", seg_file: "ファイル", seg_text: "テキスト",
@@ -434,7 +434,7 @@ const I18N = {
   result_note: "リンクと受取コードは自動でクリップボードにコピーされます（ブラウザに止められた場合は上のコピーボタンを使ってください）。相手はリンクを開けばそのままダウンロードでき、受取コードだけでも「受け取る」タブから取得できます。コードは鍵そのものです。公開しないでください。",
   btn_again: "もう1件送る", btn_lookup: "照会", btn_fetch: "取得して復号", copy_text: "テキストをコピー",
   pick_note: "受取リンクから開くと自動で取得します。ファイルはダウンロードが始まり、テキストはそのまま表示されます。",
-  how1_t: "暗号化", how1_d: "内容はブラウザで AES-256-GCM により暗号化され、鍵は受取コードから PBKDF2（60万回）で生成されます。",
+  how1_t: "暗号化", how1_d: "内容はブラウザで暗号化され、鍵は受取コードから生成されます。サーバーは暗号文だけを保存し、復号できません。",
   how2_t: "転送", how2_d: "暗号文は分割し複数接続で並行アップロード。長距離回線でも速度を出しやすくし、サーバーは暗号文だけを保存します。",
   how3_t: "消去", how3_d: "期限切れは自動削除。読み取り後消去のものは1回の受取で消去され、コピーは残りません。",
   footer_left: "ファイル宅配ボックス · サーバーは暗号文のみ保存",
@@ -467,7 +467,7 @@ const I18N = {
   title: "파일 택배함",
   hero_h1: "파일을 보내고, <em>수령 코드</em>로 받으세요.",
   hero_p: "파일과 텍스트는 브라우저에서 암호화된 뒤 업로드되며, 서버에는 암호문만 저장됩니다. 링크나 6자리 수령 코드를 보내면 상대방은 열기만 하면 됩니다.",
-  feat1_t: "브라우저 암호화", feat1_d: "AES-256으로 암호화한 뒤 업로드합니다. 서버는 내용을 볼 수 없습니다",
+  feat1_t: "브라우저 암호화", feat1_d: "암호화한 뒤 업로드합니다. 서버는 내용을 볼 수 없습니다",
   feat2_t: "코드가 곧 열쇠", feat2_d: "키는 수령 코드에서 파생됩니다. 코드가 없으면 복호화할 수 없습니다",
   feat3_t: "만료 시 자동 삭제", feat3_d: "1시간부터 30일까지 선택 가능, 읽은 뒤 삭제도 가능",
   tab_send: "보내기", tab_pick: "받기", seg_file: "파일", seg_text: "텍스트",
@@ -479,7 +479,7 @@ const I18N = {
   result_note: "업로드가 끝나면 링크와 수령 코드가 클립보드에 자동 복사됩니다(브라우저가 막으면 위의 복사 버튼을 누르세요). 상대방은 링크를 열면 바로 다운로드할 수 있고, 코드만으로도 이 페이지의 '받기'에서 입력해 받을 수 있습니다. 코드는 열쇠이니 공개된 곳에 올리지 마세요.",
   btn_again: "하나 더 보내기", btn_lookup: "조회", btn_fetch: "받아서 복호화", copy_text: "텍스트 복사",
   pick_note: "수령 링크로 열면 자동으로 받아옵니다. 파일은 다운로드가 시작되고, 텍스트는 바로 표시됩니다.",
-  how1_t: "암호화", how1_d: "내용은 브라우저에서 AES-256-GCM으로 암호화되며, 키는 수령 코드에서 PBKDF2(60만 회)로 파생됩니다.",
+  how1_t: "암호화", how1_d: "내용은 브라우저에서 암호화되며, 키는 수령 코드에서 파생됩니다. 서버는 암호문만 저장하며 복호화할 수 없습니다.",
   how2_t: "전송", how2_d: "암호문을 조각내어 여러 연결로 병렬 업로드해 장거리 회선에서도 속도를 확보합니다. 서버는 암호문만 저장합니다.",
   how3_t: "정리", how3_d: "만료되면 자동 삭제됩니다. 읽은 뒤 삭제 항목은 한 번 받으면 즉시 삭제되며 사본이 남지 않습니다.",
   footer_left: "파일 택배함 · 서버는 암호문만 저장합니다",
