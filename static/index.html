@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>文件快递柜</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -10,85 +10,134 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="加密文件与文字传输：浏览器端加密，取件码取件，服务器只存密文。">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:#f4f4f2; color:#1f2328; font-size:14px; -webkit-font-smoothing:antialiased; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; }
+  body { font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:#f5f5f3; color:#1f2328; font-size:14px; -webkit-font-smoothing:antialiased; }
   a { color:#1d4ed8; }
-  header { background:#23272e; color:#eee; }
-  .header-in { max-width:860px; margin:0 auto; padding:0 20px; height:56px; display:flex; align-items:center; justify-content:space-between; }
-  .logo { font-size:17px; font-weight:700; letter-spacing:2px; display:flex; align-items:center; }
-  .logo img { border-radius:6px; margin-right:10px; }
+  button, input, select, textarea { font-family:inherit; }
+
+  /* header */
+  header { background:#23272e; color:#eee; border-bottom:3px solid #f0b429; position:sticky; top:0; z-index:20; }
+  .header-in { max-width:760px; margin:0 auto; padding:0 16px; height:52px; display:flex; align-items:center; justify-content:space-between; }
+  .logo { font-size:16.5px; font-weight:700; letter-spacing:2px; display:flex; align-items:center; }
+  .logo img { border-radius:6px; margin-right:9px; }
   .logo span { color:#f0b429; }
-  .header-note { font-size:12px; color:#9aa0a6; }
-  .hero { background:#ececea; border-bottom:1px solid #ddd; }
-  .hero-in { max-width:860px; margin:0 auto; padding:30px 20px 26px; }
-  .hero h1 { font-size:25px; font-weight:800; letter-spacing:1px; }
+  .header-note { font-size:11.5px; color:#9aa0a6; }
+
+  /* hero */
+  .hero-in { max-width:760px; margin:0 auto; padding:22px 16px 4px; }
+  .hero h1 { font-size:23px; font-weight:800; letter-spacing:.5px; line-height:1.35; }
   .hero h1 em { font-style:normal; color:#b8860b; }
-  .hero p { margin-top:8px; color:#555; font-size:14px; line-height:1.7; }
-  .feats { display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
-  .feat { flex:1; min-width:200px; background:#fff; border:1px solid #ddd; border-radius:10px; padding:12px 14px; display:flex; gap:11px; align-items:flex-start; }
-  .feat svg { flex:none; margin-top:1px; }
-  .feat b { display:block; font-size:13.5px; margin-bottom:2px; }
-  .feat span { font-size:12.5px; color:#777; line-height:1.55; display:block; }
-  main { max-width:860px; margin:24px auto 34px; padding:0 20px; }
-  .card { background:#fff; border:1px solid #ddd; border-radius:12px; box-shadow:0 1px 3px rgba(20,24,30,.05); overflow:hidden; }
-  .tabs { display:flex; background:#e8e8e6; padding:5px; gap:5px; }
-  .tab { flex:1; text-align:center; padding:10px 0; border-radius:8px; cursor:pointer; font-size:15px; color:#555; user-select:none; }
-  .tab.active { background:#fff; color:#111; font-weight:700; box-shadow:0 1px 2px rgba(20,24,30,.12); }
-  .panel { padding:22px; }
-  .seg { display:inline-flex; border:1px solid #ccc; border-radius:8px; overflow:hidden; margin-bottom:16px; }
-  .seg button { border:none; background:#f4f4f2; padding:8px 20px; font-size:13.5px; cursor:pointer; color:#555; }
-  .seg button.active { background:#23272e; color:#fff; }
-  .drop { border:1.5px dashed #b9b9b4; border-radius:10px; padding:38px 16px; text-align:center; color:#777; cursor:pointer; transition:border-color .15s, background .15s; }
-  .drop:hover, .drop.over { border-color:#b8860b; background:#fffaf0; color:#8a6408; }
-  .drop .fname { color:#111; font-weight:600; word-break:break-all; font-size:15px; }
+  .hero p { margin-top:7px; color:#666; font-size:13.5px; line-height:1.65; }
+  .feats { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:16px; }
+  .feat { background:#fff; border:1px solid #e3e3e0; border-radius:12px; padding:11px 12px; }
+  .feat .fi { width:30px; height:30px; border-radius:9px; background:#fff6dd; display:flex; align-items:center; justify-content:center; margin-bottom:7px; }
+  .feat b { display:block; font-size:13px; margin-bottom:2px; }
+  .feat span { font-size:12px; color:#888; line-height:1.5; display:block; }
+
+  /* main card */
+  main { max-width:760px; margin:16px auto 30px; padding:0 16px; }
+  .card { background:#fff; border:1px solid #e3e3e0; border-radius:16px; box-shadow:0 2px 10px rgba(20,24,30,.05); overflow:hidden; }
+  .tabs { display:flex; background:#ececea; padding:5px; gap:5px; }
+  .tab { flex:1; text-align:center; padding:11px 0; border-radius:10px; cursor:pointer; font-size:15.5px; color:#666; user-select:none; }
+  .tab.active { background:#fff; color:#111; font-weight:700; box-shadow:0 1px 3px rgba(20,24,30,.14); }
+  .panel { padding:20px; }
+  .seg { display:flex; background:#f0f0ee; border-radius:10px; padding:4px; gap:4px; margin-bottom:16px; }
+  .seg button { flex:1; border:none; background:transparent; padding:9px 0; font-size:14px; cursor:pointer; color:#666; border-radius:7px; }
+  .seg button.active { background:#23272e; color:#fff; font-weight:600; }
+
+  .drop { border:1.5px dashed #c3c3bd; border-radius:14px; padding:34px 16px; text-align:center; color:#777; cursor:pointer; transition:border-color .15s, background .15s; }
+  .drop:hover, .drop.over { border-color:#d9a41c; background:#fffaf0; }
+  .drop .up-ic { width:52px; height:52px; border-radius:50%; background:#fff6dd; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; }
+  .drop .fname { color:#111; font-weight:600; word-break:break-all; font-size:15.5px; }
   .drop .fmeta { color:#888; font-size:12.5px; margin-top:4px; }
-  .drop .rm { color:#b91c1c; font-size:12.5px; margin-top:8px; display:inline-block; }
-  textarea { width:100%; border:1px solid #ccc; border-radius:10px; padding:12px; font-size:14px; line-height:1.65; resize:vertical; font-family:inherit; }
-  textarea:focus, input:focus, select:focus { outline:2px solid #f0b429; outline-offset:0; border-color:#b8860b; }
-  .opts { display:flex; flex-wrap:wrap; gap:20px; align-items:center; margin:18px 0; font-size:13.5px; color:#444; }
-  .opts select { padding:7px 9px; border:1px solid #ccc; border-radius:7px; font-size:13.5px; background:#fff; }
-  .opts label { display:flex; align-items:center; gap:6px; cursor:pointer; }
-  .btn { display:inline-block; background:#23272e; color:#fff; border:none; border-radius:9px; padding:12px 28px; font-size:15px; cursor:pointer; font-weight:600; letter-spacing:1px; }
-  .btn:hover { background:#171b21; }
-  .btn:disabled { background:#a9adb3; cursor:not-allowed; }
-  .btn.grey { background:#e8e8e6; color:#333; border:1px solid #ccc; font-weight:400; letter-spacing:0; }
-  .btn.grey:hover { background:#ddd; }
+  .drop .rm { color:#b91c1c; font-size:13px; margin-top:10px; display:inline-block; padding:4px 10px; }
+
+  textarea { width:100%; border:1px solid #d5d5d1; border-radius:12px; padding:13px; font-size:16px; line-height:1.65; resize:vertical; }
+  textarea:focus, input:focus, select:focus { outline:2px solid #f0b429; outline-offset:0; border-color:#d9a41c; }
+
+  .opts { display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; margin:18px 0; font-size:14px; color:#444; }
+  .opts select { padding:9px 10px; border:1px solid #d5d5d1; border-radius:9px; font-size:14px; background:#fff; }
+  .opts label { display:flex; align-items:center; gap:7px; cursor:pointer; min-height:32px; }
+  .opts input[type=checkbox] { width:18px; height:18px; accent-color:#23272e; }
+
+  .btn { display:inline-block; background:#23272e; color:#fff; border:none; border-radius:12px; padding:13px 28px; font-size:15.5px; cursor:pointer; font-weight:600; letter-spacing:1px; min-height:50px; }
+  .btn:active { transform:scale(.99); }
+  .btn:disabled { background:#b6b9bd; cursor:not-allowed; }
+  .btn.cta { background:#f0b429; color:#23272e; }
+  .btn.cta:hover { background:#e0a81d; }
+  .btn.cta:disabled { background:#ddd3ae; color:#8a8574; }
+  .btn.grey { background:#f0f0ee; color:#333; border:1px solid #dcdcd8; font-weight:400; letter-spacing:0; min-height:44px; padding:10px 22px; }
+  .btn.grey:hover { background:#e6e6e3; }
   .btn.block { display:block; width:100%; }
+
   .progress { height:8px; background:#eee; border-radius:4px; overflow:hidden; margin:14px 0; display:none; }
   .progress i { display:block; height:100%; width:0; background:#f0b429; transition:width .15s; }
-  .msg { font-size:13px; margin-top:10px; min-height:18px; }
+  .msg { font-size:13.5px; margin-top:10px; min-height:19px; line-height:1.6; }
   .msg.err { color:#b91c1c; } .msg.ok { color:#15803d; }
-  .result { display:none; border-top:1px solid #eee; margin-top:20px; padding-top:20px; }
-  .ok-line { display:flex; align-items:center; gap:8px; color:#15803d; font-weight:600; font-size:14.5px; margin-bottom:6px; }
-  .code-box { background:#fffaf0; border:1.5px dashed #d9a41c; border-radius:10px; padding:14px 10px 10px; margin:12px 0 14px; }
-  .code-big { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:36px; letter-spacing:8px; font-weight:700; text-align:center; color:#1f2328; }
-  .code-label { text-align:center; color:#a07d10; font-size:12.5px; margin-top:2px; letter-spacing:4px; }
+
+  /* result */
+  .result { display:none; border-top:1px solid #f0f0ee; margin-top:20px; padding-top:18px; }
+  .ok-line { display:flex; align-items:center; gap:8px; color:#15803d; font-weight:600; font-size:15px; margin-bottom:4px; }
+  .code-cells { display:flex; gap:7px; justify-content:center; margin:16px 0 6px; }
+  .code-cells span { width:46px; height:56px; border:1.5px solid #e3c15c; background:#fffaf0; border-radius:11px; display:flex; align-items:center; justify-content:center; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:25px; font-weight:700; color:#1f2328; }
+  .code-label { text-align:center; color:#a07d10; font-size:12px; letter-spacing:5px; margin-bottom:14px; }
   .field { display:flex; gap:8px; margin-bottom:10px; }
-  .field input { flex:1; border:1px solid #ccc; border-radius:7px; padding:10px; font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; background:#fafafa; min-width:0; }
-  .field button { flex:none; padding:0 16px; border:1px solid #ccc; background:#f4f4f2; border-radius:7px; cursor:pointer; font-size:13px; }
-  .field button:hover { background:#e8e8e6; }
-  .note { font-size:12.5px; color:#888; line-height:1.7; }
-  .pickrow { display:flex; gap:10px; flex-wrap:wrap; }
-  .pickrow input { border:1px solid #ccc; border-radius:9px; padding:11px 14px; font-size:17px; }
-  #inCode { width:210px; font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:4px; text-transform:uppercase; }
-  .info-line { font-size:13.5px; color:#444; margin:14px 0 4px; line-height:1.8; }
+  .field input { flex:1; border:1px solid #d5d5d1; border-radius:9px; padding:11px; font-size:12.5px; font-family:ui-monospace,Menlo,Consolas,monospace; background:#fafafa; min-width:0; }
+  .field button { flex:none; padding:0 18px; border:1px solid #d5d5d1; background:#f5f5f3; border-radius:9px; cursor:pointer; font-size:13.5px; min-height:46px; }
+  .field button:hover { background:#ececea; }
+  .note { font-size:12.5px; color:#999; line-height:1.7; }
+
+  /* pickup */
+  .otp { display:flex; gap:7px; justify-content:center; margin:6px 0 16px; }
+  .otp input { width:46px; height:56px; border:1.5px solid #d5d5d1; border-radius:11px; text-align:center; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:24px; font-weight:700; text-transform:uppercase; background:#fff; padding:0; caret-color:#b8860b; }
+  .otp input:focus { outline:none; border-color:#d9a41c; background:#fffdf5; box-shadow:0 0 0 3px rgba(240,180,41,.25); }
+  .otp input.filled { border-color:#b9b9b4; background:#fafafa; }
+  .info-line { font-size:13.5px; color:#444; margin:14px 0 4px; line-height:1.85; background:#fafafa; border:1px solid #eee; border-radius:10px; padding:10px 13px; }
+  .info-line:empty { display:none; }
   .info-line b { color:#111; }
   .burn-warn { color:#b91c1c; font-weight:600; }
-  #textOut { display:none; margin-top:12px; background:#fffdf5; }
-  .how { display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
-  .how .step { flex:1; min-width:200px; background:#fff; border:1px solid #e2e2df; border-radius:10px; padding:13px 15px; }
-  .how .step b { font-size:13.5px; display:block; margin-bottom:4px; }
-  .how .step b i { font-style:normal; color:#b8860b; font-family:ui-monospace,Menlo,monospace; margin-right:7px; }
-  .how .step span { font-size:12.5px; color:#777; line-height:1.6; display:block; }
-  footer { border-top:1px solid #e2e2df; margin-top:6px; }
-  .footer-in { max-width:860px; margin:0 auto; padding:16px 20px 26px; color:#999; font-size:12.5px; line-height:1.9; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 20px; }
-  @media (max-width:560px){ .code-big{ font-size:27px; letter-spacing:5px; } .hero h1{ font-size:21px; } .panel{ padding:16px; } }
+  #textOut { display:none; margin-top:12px; background:#fffdf5; font-size:15px; }
+
+  /* how + footer */
+  .how { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:14px; }
+  .how .step { background:#fff; border:1px solid #e8e8e5; border-radius:12px; padding:12px 13px; }
+  .how .step b { font-size:13px; display:block; margin-bottom:3px; }
+  .how .step b i { font-style:normal; color:#b8860b; font-family:ui-monospace,Menlo,monospace; margin-right:6px; }
+  .how .step span { font-size:12px; color:#888; line-height:1.6; display:block; }
+  footer { border-top:1px solid #e8e8e5; }
+  .footer-in { max-width:760px; margin:0 auto; padding:15px 16px calc(20px + env(safe-area-inset-bottom)); color:#aaa; font-size:12px; line-height:1.8; display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 18px; }
+
+  /* mobile-first tuning */
+  @media (max-width:640px) {
+    .header-note { display:none; }
+    .hero-in { padding-top:18px; }
+    .hero h1 { font-size:21px; }
+    .hero p { font-size:13px; }
+    .feat span { display:none; }
+    .feat { padding:10px; text-align:left; }
+    .feat .fi { margin-bottom:6px; }
+    .feat b { font-size:12.5px; margin:0; }
+    main { padding:0 12px; margin-top:14px; }
+    .panel { padding:16px 14px 18px; }
+    .drop { padding:30px 12px; }
+    .opts { gap:10px 18px; }
+    .btn.cta.sticky { position:sticky; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:6; box-shadow:0 8px 22px rgba(20,24,30,.22); }
+    .code-cells span { width:42px; height:52px; font-size:23px; }
+    .otp input { width:42px; height:52px; font-size:22px; }
+    .how { grid-template-columns:1fr; }
+    .how .step span { display:inline; }
+    .footer-in { justify-content:center; text-align:center; }
+    input, select { font-size:16px; }
+    .field input { font-size:12px; }
+    .otp input { font-size:22px; }
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="header-in">
-    <div class="logo"><img src="/favicon.svg" alt="" width="28" height="28">文件<span>快递柜</span></div>
+    <div class="logo"><img src="/favicon.svg" alt="" width="27" height="27">文件<span>快递柜</span></div>
     <div class="header-note">wjkdg.com · filecodebox.com</div>
   </div>
 </header>
@@ -96,19 +145,19 @@
 <div class="hero">
   <div class="hero-in">
     <h1>传文件，凭<em>取件码</em>取件。</h1>
-    <p>文件和文字先在你的浏览器里加密再上传，服务器只存密文。把取件链接或 6 位取件码发给对方，对方点开就能取。</p>
+    <p>文件和文字先在你的浏览器里加密再上传，服务器只存密文。把链接或 6 位取件码发给对方，点开就能取。</p>
     <div class="feats">
       <div class="feat">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-        <div><b>浏览器端加密</b><span>AES-256 加密后再上传，服务器看不到内容</span></div>
+        <div class="fi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <b>浏览器端加密</b><span>AES-256 加密后再上传，服务器看不到内容</span>
       </div>
       <div class="feat">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L19 4m-3.5 3.5L18 10"/></svg>
-        <div><b>取件码即钥匙</b><span>密钥由取件码派生，没码谁也解不开</span></div>
+        <div class="fi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L19 4m-3.5 3.5L18 10"/></svg></div>
+        <b>取件码即钥匙</b><span>密钥由取件码派生，没码谁也解不开</span>
       </div>
       <div class="feat">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-        <div><b>到期自动销毁</b><span>1 小时到 30 天可选，可设阅后即焚</span></div>
+        <div class="fi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <b>到期自动销毁</b><span>1 小时到 30 天可选，可设阅后即焚</span>
       </div>
     </div>
   </div>
@@ -131,8 +180,8 @@
       <div id="fileBox">
         <div class="drop" id="drop">
           <div id="dropHint">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#b0b0aa" stroke-width="1.6" stroke-linecap="round" style="display:block;margin:0 auto 8px"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-            点击选择文件，或把文件拖到这里<br><span style="font-size:12.5px" id="sizeHint">单个文件最大 100 MB</span>
+            <div class="up-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="1.8" stroke-linecap="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
+            点这里选择文件<br><span style="font-size:12.5px" id="sizeHint">单个文件最大 100 MB</span>
           </div>
           <div id="filePicked" style="display:none">
             <div class="fname" id="fileName"></div>
@@ -144,7 +193,7 @@
       </div>
 
       <div id="textBox" style="display:none">
-        <textarea id="textInput" rows="7" placeholder="把要传的文字粘贴到这里。文字会在你的浏览器里加密后再上传。"></textarea>
+        <textarea id="textInput" rows="6" placeholder="把要传的文字粘贴到这里。文字会在你的浏览器里加密后再上传。"></textarea>
       </div>
 
       <div class="opts">
@@ -159,36 +208,40 @@
         <label><input type="checkbox" id="chkBurn"> 阅后即焚（取走一次就销毁）</label>
       </div>
 
-      <button class="btn block" id="btnSend">加密并生成取件码</button>
+      <button class="btn cta block sticky" id="btnSend">加密并生成取件码</button>
       <div class="progress" id="progWrap"><i id="progBar"></i></div>
       <div class="msg" id="sendMsg"></div>
 
       <div class="result" id="sendResult">
         <div class="ok-line">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>
-          寄件成功
+          寄件成功，把取件码发给对方
         </div>
-        <div class="code-box">
-          <div class="code-big" id="outCode"></div>
-          <div class="code-label">取 件 码</div>
-        </div>
+        <div class="code-cells" id="outCode"></div>
+        <div class="code-label">取 件 码</div>
         <div class="field"><input id="outLink" readonly><button data-copy="outLink">复制链接</button></div>
         <p class="note" id="outNote"></p>
-        <p class="note">上传成功后会自动把链接和取件码复制到剪贴板（浏览器拦下时点上面的复制按钮）。把链接发给对方，点开就能直接下载；或者只告诉对方取件码，对方在本页「取件」里输码即可。取件码就是钥匙，别发到公开场合。</p>
+        <p class="note">上传成功后会自动把链接和取件码复制到剪贴板（浏览器拦下时点上面的复制按钮）。对方点开链接就能直接下载，也可以只凭取件码在本页「取件」里输码取件。取件码就是钥匙，别发到公开场合。</p>
         <div style="margin-top:12px"><button class="btn grey" id="btnAgain">再寄一件</button></div>
       </div>
     </div>
 
     <!-- PICKUP -->
     <div class="panel" id="panelPick" style="display:none">
-      <div class="pickrow">
-        <input id="inCode" placeholder="输入取件码" maxlength="6" autocomplete="off">
-        <button class="btn" id="btnLookup">查 询</button>
+      <div class="otp" id="otpWrap">
+        <input class="otp-cell" maxlength="1" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false">
+        <input class="otp-cell" maxlength="1" autocapitalize="characters" spellcheck="false">
+        <input class="otp-cell" maxlength="1" autocapitalize="characters" spellcheck="false">
+        <input class="otp-cell" maxlength="1" autocapitalize="characters" spellcheck="false">
+        <input class="otp-cell" maxlength="1" autocapitalize="characters" spellcheck="false">
+        <input class="otp-cell" maxlength="1" autocapitalize="characters" spellcheck="false">
       </div>
+      <input type="hidden" id="inCode">
+      <button class="btn cta block" id="btnLookup">查 询</button>
       <div class="info-line" id="pickInfo"></div>
       <div class="msg" id="pickMsg"></div>
-      <button class="btn" id="btnFetch" style="display:none">取回并解密</button>
-      <textarea id="textOut" rows="8" readonly></textarea>
+      <button class="btn cta block" id="btnFetch" style="display:none">取回并解密</button>
+      <textarea id="textOut" rows="7" readonly></textarea>
       <div id="textOutBtns" style="display:none; margin-top:10px">
         <button class="btn grey" data-copy="textOut">复制文字</button>
       </div>
@@ -205,7 +258,7 @@
 
 <footer>
   <div class="footer-in">
-    <span>文件快递柜 · 服务器只存密文 · 大小与件数上限由后台设置</span>
+    <span>文件快递柜 · 服务器只存密文</span>
     <span>wjkdg.com / filecodebox.com</span>
   </div>
 </footer>
@@ -450,7 +503,7 @@ $("btnSend").onclick = async () => {
     }
     if (!done) throw new Error("取件码多次重复，请再试一次。");
     const link = location.origin + "/#" + done.code;
-    $("outCode").textContent = done.code;
+    $("outCode").innerHTML = done.code.split("").map(c => "<span>" + c + "</span>").join("");
     $("outLink").value = link;
     $("outNote").textContent = "有效期至 " + fmtTime(done.expires_at) + ($("chkBurn").checked ? "；阅后即焚，被取走一次后立即销毁。" : "；有效期内可多次取件。");
     $("sendResult").style.display = "block";
@@ -461,6 +514,7 @@ $("btnSend").onclick = async () => {
     } catch (e) {}
     msg.className = "msg ok";
     msg.textContent = copied ? "链接和取件码已自动复制到剪贴板，直接粘贴发给对方就行。" : "浏览器没放行自动复制，点上面的「复制链接」按钮发给对方。";
+    $("sendResult").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (e) {
     msg.className = "msg err"; msg.textContent = e.message;
   }
@@ -469,13 +523,54 @@ $("btnSend").onclick = async () => {
 };
 $("btnAgain").onclick = () => { $("sendResult").style.display = "none"; $("sendMsg").textContent = ""; clearFile(); $("textInput").value = ""; window.scrollTo({ top: 0, behavior: "smooth" }); };
 
-/* ---------- pickup with parallel range download ---------- */
+/* ---------- pickup: 6-cell code input + parallel range download ---------- */
+const otpCells = Array.from(document.querySelectorAll(".otp-cell"));
+function syncCode() {
+  $("inCode").value = otpCells.map(c => c.value.toUpperCase()).join("");
+  otpCells.forEach(c => c.classList.toggle("filled", !!c.value));
+}
+function setCode(v) {
+  v = (v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  otpCells.forEach((c, i) => c.value = v[i] || "");
+  syncCode();
+}
+otpCells.forEach((cell, i) => {
+  cell.addEventListener("input", () => {
+    let v = cell.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (v.length > 1) {
+      /* paste or autofill landed in one cell: distribute */
+      const rest = (otpCells.slice(0, i).map(c => c.value).join("") + v).slice(0, 6);
+      setCode(rest);
+      const next = Math.min(rest.length, 5);
+      otpCells[next].focus();
+      return;
+    }
+    cell.value = v;
+    syncCode();
+    if (v && i < 5) otpCells[i + 1].focus();
+    if (otpCells.every(c => c.value)) $("btnLookup").focus();
+  });
+  cell.addEventListener("keydown", e => {
+    if (e.key === "Backspace" && !cell.value && i > 0) { otpCells[i - 1].focus(); otpCells[i - 1].value = ""; syncCode(); e.preventDefault(); }
+    if (e.key === "ArrowLeft" && i > 0) otpCells[i - 1].focus();
+    if (e.key === "ArrowRight" && i < 5) otpCells[i + 1].focus();
+    if (e.key === "Enter") doLookup(false);
+  });
+  cell.addEventListener("paste", e => {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData("text") || "";
+    setCode(text);
+    if (otpCells.every(c => c.value)) doLookup(false);
+  });
+  cell.addEventListener("focus", () => cell.select());
+});
+
 let pickMeta = null, legacyKey = "";
 function parseFragment() {
   const h = location.hash.replace(/^#/, "");
   const m = h.match(/^([A-Za-z0-9]{6})(?:\.([A-Za-z0-9\-_]+))?$/);
   if (m) {
-    $("inCode").value = m[1].toUpperCase();
+    setCode(m[1]);
     legacyKey = m[2] || "";
     showTab(true);
     doLookup(true);
@@ -489,7 +584,7 @@ async function doLookup(auto) {
   info.innerHTML = ""; msg.textContent = ""; msg.className = "msg";
   $("btnFetch").style.display = "none"; $("textOut").style.display = "none"; $("textOutBtns").style.display = "none";
   pickMeta = null;
-  if (!/^[A-Z0-9]{6}$/.test(code)) { msg.className = "msg err"; msg.textContent = "取件码是 6 位字母数字。"; return; }
+  if (!/^[A-Z0-9]{6}$/.test(code)) { msg.className = "msg err"; msg.textContent = "取件码是 6 位字母数字，还差 " + (6 - code.length) + " 位。"; return; }
   const r = await fetch("/api/item/" + code);
   if (r.status === 404) { msg.className = "msg err"; msg.textContent = "没有这个取件码，可能输错了，或者已经过期、被取走了。"; return; }
   if (r.status === 410) { msg.className = "msg err"; msg.textContent = "这件已经过期，被清理掉了。"; return; }
@@ -498,10 +593,9 @@ async function doLookup(auto) {
   info.innerHTML = "类型：<b>" + (pickMeta.kind === "file" ? "文件" : "文字") + "</b> · 大小：<b>" + fmtSize(pickMeta.size) + "</b> · 到期：<b>" + fmtTime(pickMeta.expires) + "</b>" +
     (pickMeta.burn ? "<br><span class='burn-warn'>阅后即焚：取回后这件就会销毁，只能取这一次。</span>" : "");
   if (auto) { doFetch(); }
-  else { $("btnFetch").style.display = ""; }
+  else { $("btnFetch").style.display = ""; $("btnFetch").scrollIntoView({ behavior: "smooth", block: "center" }); }
 }
 $("btnLookup").onclick = () => doLookup(false);
-$("inCode").addEventListener("keydown", e => { if (e.key === "Enter") doLookup(false); });
 
 async function fetchCipher(meta, onProgress) {
   const DL_PARALLEL = 4, DL_THRESHOLD = 8 * 1024 * 1024;
