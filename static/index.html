@@ -22,7 +22,10 @@
   .logo { font-size:16.5px; font-weight:700; letter-spacing:2px; display:flex; align-items:center; }
   .logo img { border-radius:6px; margin-right:9px; }
   .logo span { color:#f0b429; }
-  .header-note { font-size:11.5px; color:#9aa0a6; }
+  .lang-wrap { display:flex; align-items:center; gap:6px; }
+  .lang-wrap svg { flex:none; }
+  #langSel { background:#2e333b; color:#eee; border:1px solid #454b54; border-radius:8px; padding:6px 8px; font-size:13px; max-width:128px; }
+  #langSel:focus { outline:2px solid #f0b429; }
 
   /* hero */
   .hero-in { max-width:760px; margin:0 auto; padding:22px 16px 4px; }
@@ -110,7 +113,6 @@
 
   /* mobile-first tuning */
   @media (max-width:640px) {
-    .header-note { display:none; }
     .hero-in { padding-top:18px; }
     .hero h1 { font-size:21px; }
     .hero p { font-size:13px; }
@@ -131,6 +133,7 @@
     input, select { font-size:16px; }
     .field input { font-size:12px; }
     .otp input { font-size:22px; }
+    #langSel { font-size:13px; }
   }
 </style>
 </head>
@@ -138,26 +141,35 @@
 <header>
   <div class="header-in">
     <div class="logo"><img src="/favicon.svg" alt="" width="27" height="27">文件<span>快递柜</span></div>
-    <div class="header-note">wjkdg.com · filecodebox.com</div>
+    <div class="lang-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>
+      <select id="langSel" aria-label="Language">
+        <option value="zh-CN">简体中文</option>
+        <option value="zh-TW">繁體中文</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+      </select>
+    </div>
   </div>
 </header>
 
 <div class="hero">
   <div class="hero-in">
-    <h1>传文件，凭<em>取件码</em>取件。</h1>
-    <p>文件和文字先在你的浏览器里加密再上传，服务器只存密文。把链接或 6 位取件码发给对方，点开就能取。</p>
+    <h1 data-i18n-html="hero_h1">传文件，凭<em>取件码</em>取件。</h1>
+    <p data-i18n="hero_p">文件和文字先在你的浏览器里加密再上传，服务器只存密文。把链接或 6 位取件码发给对方，点开就能取。</p>
     <div class="feats">
       <div class="feat">
         <div class="fi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-        <b>浏览器端加密</b><span>AES-256 加密后再上传，服务器看不到内容</span>
+        <b data-i18n="feat1_t">浏览器端加密</b><span data-i18n="feat1_d">AES-256 加密后再上传，服务器看不到内容</span>
       </div>
       <div class="feat">
         <div class="fi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L19 4m-3.5 3.5L18 10"/></svg></div>
-        <b>取件码即钥匙</b><span>密钥由取件码派生，没码谁也解不开</span>
+        <b data-i18n="feat2_t">取件码即钥匙</b><span data-i18n="feat2_d">密钥由取件码派生，没码谁也解不开</span>
       </div>
       <div class="feat">
         <div class="fi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
-        <b>到期自动销毁</b><span>1 小时到 30 天可选，可设阅后即焚</span>
+        <b data-i18n="feat3_t">到期自动销毁</b><span data-i18n="feat3_d">1 小时到 30 天可选，可设阅后即焚</span>
       </div>
     </div>
   </div>
@@ -166,63 +178,63 @@
 <main>
   <div class="card">
     <div class="tabs">
-      <div class="tab active" id="tabSend">寄 件</div>
-      <div class="tab" id="tabPick">取 件</div>
+      <div class="tab active" id="tabSend" data-i18n="tab_send">寄 件</div>
+      <div class="tab" id="tabPick" data-i18n="tab_pick">取 件</div>
     </div>
 
     <!-- SEND -->
     <div class="panel" id="panelSend">
       <div class="seg">
-        <button id="segFile" class="active">传文件</button>
-        <button id="segText">传文字</button>
+        <button id="segFile" class="active" data-i18n="seg_file">传文件</button>
+        <button id="segText" data-i18n="seg_text">传文字</button>
       </div>
 
       <div id="fileBox">
         <div class="drop" id="drop">
           <div id="dropHint">
             <div class="up-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="1.8" stroke-linecap="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
-            点这里选择文件<br><span style="font-size:12.5px" id="sizeHint">单个文件最大 100 MB</span>
+            <span data-i18n="drop_hint">点这里选择文件</span><br><span style="font-size:12.5px" id="sizeHint">单个文件最大 100 MB</span>
           </div>
           <div id="filePicked" style="display:none">
             <div class="fname" id="fileName"></div>
             <div class="fmeta" id="fileMeta"></div>
-            <span class="rm" id="fileRemove">移除重选</span>
+            <span class="rm" id="fileRemove" data-i18n="remove_file">移除重选</span>
           </div>
         </div>
         <input type="file" id="fileInput" style="display:none">
       </div>
 
       <div id="textBox" style="display:none">
-        <textarea id="textInput" rows="6" placeholder="把要传的文字粘贴到这里。文字会在你的浏览器里加密后再上传。"></textarea>
+        <textarea id="textInput" rows="6" data-i18n-ph="text_ph" placeholder="把要传的文字粘贴到这里。文字会在你的浏览器里加密后再上传。"></textarea>
       </div>
 
       <div class="opts">
-        <span>有效期
+        <span><span data-i18n="exp_label">有效期</span>
           <select id="selExp">
-            <option value="3600">1 小时</option>
-            <option value="86400" selected>1 天</option>
-            <option value="604800">7 天</option>
-            <option value="2592000">30 天</option>
+            <option value="3600" data-i18n="exp_1h">1 小时</option>
+            <option value="86400" selected data-i18n="exp_1d">1 天</option>
+            <option value="604800" data-i18n="exp_7d">7 天</option>
+            <option value="2592000" data-i18n="exp_30d">30 天</option>
           </select>
         </span>
-        <label><input type="checkbox" id="chkBurn"> 阅后即焚（取走一次就销毁）</label>
+        <label><input type="checkbox" id="chkBurn"> <span data-i18n="burn_label">阅后即焚（取走一次就销毁）</span></label>
       </div>
 
-      <button class="btn cta block sticky" id="btnSend">加密并生成取件码</button>
+      <button class="btn cta block sticky" id="btnSend" data-i18n="btn_send">加密并生成取件码</button>
       <div class="progress" id="progWrap"><i id="progBar"></i></div>
       <div class="msg" id="sendMsg"></div>
 
       <div class="result" id="sendResult">
         <div class="ok-line">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>
-          寄件成功，把取件码发给对方
+          <span data-i18n="ok_line">寄件成功，把取件码发给对方</span>
         </div>
         <div class="code-cells" id="outCode"></div>
-        <div class="code-label">取 件 码</div>
-        <div class="field"><input id="outLink" readonly><button data-copy="outLink">复制链接</button></div>
+        <div class="code-label" data-i18n="code_label">取 件 码</div>
+        <div class="field"><input id="outLink" readonly><button data-copy="outLink" data-i18n="copy_link">复制链接</button></div>
         <p class="note" id="outNote"></p>
-        <p class="note">上传成功后会自动把链接和取件码复制到剪贴板（浏览器拦下时点上面的复制按钮）。对方点开链接就能直接下载，也可以只凭取件码在本页「取件」里输码取件。取件码就是钥匙，别发到公开场合。</p>
-        <div style="margin-top:12px"><button class="btn grey" id="btnAgain">再寄一件</button></div>
+        <p class="note" data-i18n="result_note">上传成功后会自动把链接和取件码复制到剪贴板（浏览器拦下时点上面的复制按钮）。对方点开链接就能直接下载，也可以只凭取件码在本页「取件」里输码取件。取件码就是钥匙，别发到公开场合。</p>
+        <div style="margin-top:12px"><button class="btn grey" id="btnAgain" data-i18n="btn_again">再寄一件</button></div>
       </div>
     </div>
 
@@ -237,28 +249,28 @@
         <input class="otp-cell" maxlength="1" autocapitalize="characters" spellcheck="false">
       </div>
       <input type="hidden" id="inCode">
-      <button class="btn cta block" id="btnLookup">查 询</button>
+      <button class="btn cta block" id="btnLookup" data-i18n="btn_lookup">查 询</button>
       <div class="info-line" id="pickInfo"></div>
       <div class="msg" id="pickMsg"></div>
-      <button class="btn cta block" id="btnFetch" style="display:none">取回并解密</button>
+      <button class="btn cta block" id="btnFetch" style="display:none" data-i18n="btn_fetch">取回并解密</button>
       <textarea id="textOut" rows="7" readonly></textarea>
       <div id="textOutBtns" style="display:none; margin-top:10px">
-        <button class="btn grey" data-copy="textOut">复制文字</button>
+        <button class="btn grey" data-copy="textOut" data-i18n="copy_text">复制文字</button>
       </div>
-      <p class="note" style="margin-top:14px">通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。</p>
+      <p class="note" style="margin-top:14px" data-i18n="pick_note">通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。</p>
     </div>
   </div>
 
   <div class="how">
-    <div class="step"><b><i>01</i>加密</b><span>内容在浏览器里用 AES-256-GCM 加密，密钥由取件码经 PBKDF2 慢速哈希（60 万轮）派生。</span></div>
-    <div class="step"><b><i>02</i>传输</b><span>密文分片、多连接并行上传，长距离线路也尽量跑满；服务器只保存密文。</span></div>
-    <div class="step"><b><i>03</i>清理</b><span>到期自动删除；阅后即焚的件被取走一次后立即销毁，不留副本。</span></div>
+    <div class="step"><b><i>01</i><span data-i18n="how1_t">加密</span></b><span data-i18n="how1_d">内容在浏览器里用 AES-256-GCM 加密，密钥由取件码经 PBKDF2 慢速哈希（60 万轮）派生。</span></div>
+    <div class="step"><b><i>02</i><span data-i18n="how2_t">传输</span></b><span data-i18n="how2_d">密文分片、多连接并行上传，长距离线路也尽量跑满；服务器只保存密文。</span></div>
+    <div class="step"><b><i>03</i><span data-i18n="how3_t">清理</span></b><span data-i18n="how3_d">到期自动删除；阅后即焚的件被取走一次后立即销毁，不留副本。</span></div>
   </div>
 </main>
 
 <footer>
   <div class="footer-in">
-    <span>文件快递柜 · 服务器只存密文</span>
+    <span data-i18n="footer_left">文件快递柜 · 服务器只存密文</span>
     <span>wjkdg.com / filecodebox.com</span>
   </div>
 </footer>
@@ -268,6 +280,282 @@
 const $ = id => document.getElementById(id);
 const MAX_FILE = 100 * 1024 * 1024;
 let maxFileBytes = MAX_FILE, maxTextChars = 200000;
+
+/* ---------- i18n ---------- */
+const I18N = {
+"zh-CN": {
+  title: "文件快递柜",
+  hero_h1: "传文件，凭<em>取件码</em>取件。",
+  hero_p: "文件和文字先在你的浏览器里加密再上传，服务器只存密文。把链接或 6 位取件码发给对方，点开就能取。",
+  feat1_t: "浏览器端加密", feat1_d: "AES-256 加密后再上传，服务器看不到内容",
+  feat2_t: "取件码即钥匙", feat2_d: "密钥由取件码派生，没码谁也解不开",
+  feat3_t: "到期自动销毁", feat3_d: "1 小时到 30 天可选，可设阅后即焚",
+  tab_send: "寄 件", tab_pick: "取 件", seg_file: "传文件", seg_text: "传文字",
+  drop_hint: "点这里选择文件", size_hint: "单个文件最大 {mb} MB", remove_file: "移除重选",
+  text_ph: "把要传的文字粘贴到这里。文字会在你的浏览器里加密后再上传。",
+  exp_label: "有效期", exp_1h: "1 小时", exp_1d: "1 天", exp_7d: "7 天", exp_30d: "30 天",
+  burn_label: "阅后即焚（取走一次就销毁）", btn_send: "加密并生成取件码",
+  ok_line: "寄件成功，把取件码发给对方", code_label: "取 件 码", copy_link: "复制链接", copied: "已复制",
+  result_note: "上传成功后会自动把链接和取件码复制到剪贴板（浏览器拦下时点上面的复制按钮）。对方点开链接就能直接下载，也可以只凭取件码在本页「取件」里输码取件。取件码就是钥匙，别发到公开场合。",
+  btn_again: "再寄一件", btn_lookup: "查 询", btn_fetch: "取回并解密", copy_text: "复制文字",
+  pick_note: "通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。",
+  how1_t: "加密", how1_d: "内容在浏览器里用 AES-256-GCM 加密，密钥由取件码经 PBKDF2 慢速哈希（60 万轮）派生。",
+  how2_t: "传输", how2_d: "密文分片、多连接并行上传，长距离线路也尽量跑满；服务器只保存密文。",
+  how3_t: "清理", how3_d: "到期自动删除；阅后即焚的件被取走一次后立即销毁，不留副本。",
+  footer_left: "文件快递柜 · 服务器只存密文",
+  need_file: "先选一个文件。", file_too_big: "文件超过 {mb} MB 上限。",
+  need_text: "先输入要传的文字。", text_too_long: "文字超过 {n} 字上限。",
+  read_fail: "读取内容失败：{msg}", encrypting: "正在加密…",
+  uploading: "正在上传密文… {pct}%", fetching: "正在取回密文… {pct}%", fetching_plain: "正在取回密文…",
+  decrypting: "正在解密…",
+  upload_failed_http: "上传失败（HTTP {status}），请重试。", network_error: "网络错误，上传失败，请重试。",
+  auto_copied: "链接和取件码已自动复制到剪贴板，直接粘贴发给对方就行。",
+  copy_manual: "浏览器没放行自动复制，点上面的「复制链接」按钮发给对方。",
+  code_taken_final: "取件码多次重复，请再试一次。",
+  err_too_large: "超过大小上限。", err_uploads_disabled: "管理员已暂停上传。",
+  err_storage_full: "柜子已满（达到总件数上限），请稍后再试。", err_rate_limited: "你今天的上传次数已达上限。",
+  err_storage_error: "存储后端出错，请稍后重试或联系管理员。", err_bad_code: "取件码格式不对，请重试。",
+  code_incomplete: "取件码是 6 位字母数字，还差 {n} 位。",
+  err_not_found: "没有这个取件码，可能输错了，或者已经过期、被取走了。",
+  err_expired: "这件已经过期，被清理掉了。", err_lookup_http: "查询失败（HTTP {status}）。",
+  info_line: "类型：<b>{type}</b> · 大小：<b>{size}</b> · 到期：<b>{time}</b>",
+  type_file: "文件", type_text: "文字",
+  burn_warn: "阅后即焚：取回后这件就会销毁，只能取这一次。",
+  legacy_note: "这件是旧版分享，密钥在完整链接里，请通过原链接打开本页取件。",
+  decrypt_failed: "解密失败：取件码不对，或者数据不完整。",
+  downloaded: "已解密并开始下载：{name}", decrypted_text: "已解密，内容在下面。",
+  fetch_failed: "取回失败：{msg}", uploads_paused: "管理员已暂停上传。",
+  share_text: "文件快递柜取件链接：{link} 取件码：{code}（点开链接可直接下载，也可在取件页输入取件码）",
+  out_note: "有效期至 {time}；{tail}", out_note_burn: "阅后即焚，被取走一次后立即销毁", out_note_multi: "有效期内可多次取件"
+},
+"zh-TW": {
+  title: "文件快遞櫃",
+  hero_h1: "傳檔案，憑<em>取件碼</em>取件。",
+  hero_p: "檔案和文字先在你的瀏覽器裡加密再上傳，伺服器只存密文。把連結或 6 位取件碼發給對方，點開就能取。",
+  feat1_t: "瀏覽器端加密", feat1_d: "AES-256 加密後再上傳，伺服器看不到內容",
+  feat2_t: "取件碼即鑰匙", feat2_d: "金鑰由取件碼派生，沒碼誰也解不開",
+  feat3_t: "到期自動銷毀", feat3_d: "1 小時到 30 天可選，可設閱後即焚",
+  tab_send: "寄 件", tab_pick: "取 件", seg_file: "傳檔案", seg_text: "傳文字",
+  drop_hint: "點這裡選擇檔案", size_hint: "單個檔案最大 {mb} MB", remove_file: "移除重選",
+  text_ph: "把要傳的文字貼到這裡。文字會在你的瀏覽器裡加密後再上傳。",
+  exp_label: "有效期", exp_1h: "1 小時", exp_1d: "1 天", exp_7d: "7 天", exp_30d: "30 天",
+  burn_label: "閱後即焚（取走一次就銷毀）", btn_send: "加密並產生取件碼",
+  ok_line: "寄件成功，把取件碼發給對方", code_label: "取 件 碼", copy_link: "複製連結", copied: "已複製",
+  result_note: "上傳成功後會自動把連結和取件碼複製到剪貼簿（瀏覽器攔下時點上面的複製按鈕）。對方點開連結就能直接下載，也可以只憑取件碼在本頁「取件」裡輸碼取件。取件碼就是鑰匙，別發到公開場合。",
+  btn_again: "再寄一件", btn_lookup: "查 詢", btn_fetch: "取回並解密", copy_text: "複製文字",
+  pick_note: "透過取件連結打開本頁時會自動取件：檔案會直接開始下載，文字會直接顯示出來。",
+  how1_t: "加密", how1_d: "內容在瀏覽器裡用 AES-256-GCM 加密，金鑰由取件碼經 PBKDF2 慢速雜湊（60 萬輪）派生。",
+  how2_t: "傳輸", how2_d: "密文分片、多連線並行上傳，長距離線路也盡量跑滿；伺服器只保存密文。",
+  how3_t: "清理", how3_d: "到期自動刪除；閱後即焚的件被取走一次後立即銷毀，不留副本。",
+  footer_left: "文件快遞櫃 · 伺服器只存密文",
+  need_file: "先選一個檔案。", file_too_big: "檔案超過 {mb} MB 上限。",
+  need_text: "先輸入要傳的文字。", text_too_long: "文字超過 {n} 字上限。",
+  read_fail: "讀取內容失敗：{msg}", encrypting: "正在加密…",
+  uploading: "正在上傳密文… {pct}%", fetching: "正在取回密文… {pct}%", fetching_plain: "正在取回密文…",
+  decrypting: "正在解密…",
+  upload_failed_http: "上傳失敗（HTTP {status}），請重試。", network_error: "網路錯誤，上傳失敗，請重試。",
+  auto_copied: "連結和取件碼已自動複製到剪貼簿，直接貼上發給對方就行。",
+  copy_manual: "瀏覽器沒放行自動複製，點上面的「複製連結」按鈕發給對方。",
+  code_taken_final: "取件碼多次重複，請再試一次。",
+  err_too_large: "超過大小上限。", err_uploads_disabled: "管理員已暫停上傳。",
+  err_storage_full: "櫃子已滿（達到總件數上限），請稍後再試。", err_rate_limited: "你今天的上傳次數已達上限。",
+  err_storage_error: "儲存後端出錯，請稍後重試或聯絡管理員。", err_bad_code: "取件碼格式不對，請重試。",
+  code_incomplete: "取件碼是 6 位字母數字，還差 {n} 位。",
+  err_not_found: "沒有這個取件碼，可能輸錯了，或者已經過期、被取走了。",
+  err_expired: "這件已經過期，被清理掉了。", err_lookup_http: "查詢失敗（HTTP {status}）。",
+  info_line: "類型：<b>{type}</b> · 大小：<b>{size}</b> · 到期：<b>{time}</b>",
+  type_file: "檔案", type_text: "文字",
+  burn_warn: "閱後即焚：取回後這件就會銷毀，只能取這一次。",
+  legacy_note: "這件是舊版分享，金鑰在完整連結裡，請透過原連結打開本頁取件。",
+  decrypt_failed: "解密失敗：取件碼不對，或者資料不完整。",
+  downloaded: "已解密並開始下載：{name}", decrypted_text: "已解密，內容在下面。",
+  fetch_failed: "取回失敗：{msg}", uploads_paused: "管理員已暫停上傳。",
+  share_text: "文件快遞櫃取件連結：{link} 取件碼：{code}（點開連結可直接下載，也可在取件頁輸入取件碼）",
+  out_note: "有效期至 {time}；{tail}", out_note_burn: "閱後即焚，被取走一次後立即銷毀", out_note_multi: "有效期內可多次取件"
+},
+"en": {
+  title: "Secure File Drop",
+  hero_h1: "Send a file. Pick it up with a <em>code</em>.",
+  hero_p: "Files and text are encrypted in your browser before upload — the server only stores ciphertext. Send the link or the 6-character pickup code, and the other side just opens it.",
+  feat1_t: "Browser-side encryption", feat1_d: "AES-256 encrypted before upload; the server never sees the content",
+  feat2_t: "The code is the key", feat2_d: "The key is derived from the pickup code — no code, no decryption",
+  feat3_t: "Auto-destruct", feat3_d: "Expiry from 1 hour to 30 days, or burn after reading",
+  tab_send: "Send", tab_pick: "Pick up", seg_file: "File", seg_text: "Text",
+  drop_hint: "Tap to choose a file", size_hint: "Max {mb} MB per file", remove_file: "Remove",
+  text_ph: "Paste the text you want to send. It is encrypted in your browser before upload.",
+  exp_label: "Expires in", exp_1h: "1 hour", exp_1d: "1 day", exp_7d: "7 days", exp_30d: "30 days",
+  burn_label: "Burn after reading (deleted after one pickup)", btn_send: "Encrypt & get pickup code",
+  ok_line: "Sent — share the pickup code", code_label: "PICKUP CODE", copy_link: "Copy link", copied: "Copied",
+  result_note: "The link and code are copied to your clipboard automatically (if the browser blocks that, use the copy button above). The recipient opens the link to download directly, or enters the code on the Pick up tab. The code is the key — don't post it publicly.",
+  btn_again: "Send another", btn_lookup: "Look up", btn_fetch: "Fetch & decrypt", copy_text: "Copy text",
+  pick_note: "Opening a pickup link fetches automatically: files start downloading, text is shown right away.",
+  how1_t: "Encrypt", how1_d: "Content is encrypted in the browser with AES-256-GCM; the key is derived from the pickup code via PBKDF2 (600,000 rounds).",
+  how2_t: "Transfer", how2_d: "Ciphertext is uploaded in chunks over parallel connections to make the most of long-distance links; the server stores ciphertext only.",
+  how3_t: "Clean up", how3_d: "Expired items are deleted automatically; burn-after-reading items are destroyed after the first pickup, no copies kept.",
+  footer_left: "Secure File Drop · the server stores ciphertext only",
+  need_file: "Choose a file first.", file_too_big: "File exceeds the {mb} MB limit.",
+  need_text: "Enter the text to send first.", text_too_long: "Text exceeds the {n}-character limit.",
+  read_fail: "Could not read the content: {msg}", encrypting: "Encrypting…",
+  uploading: "Uploading ciphertext… {pct}%", fetching: "Fetching ciphertext… {pct}%", fetching_plain: "Fetching ciphertext…",
+  decrypting: "Decrypting…",
+  upload_failed_http: "Upload failed (HTTP {status}), please retry.", network_error: "Network error, upload failed. Please retry.",
+  auto_copied: "Link and code copied to the clipboard — just paste and send.",
+  copy_manual: "The browser blocked auto-copy; use the Copy link button above.",
+  code_taken_final: "Codes kept colliding, please try again.",
+  err_too_large: "Exceeds the size limit.", err_uploads_disabled: "Uploads are paused by the admin.",
+  err_storage_full: "The locker is full (item limit reached). Please try later.", err_rate_limited: "You have reached today's upload limit.",
+  err_storage_error: "Storage backend error. Please retry later or contact the admin.", err_bad_code: "Invalid code format, please retry.",
+  code_incomplete: "The code is 6 letters/digits — {n} more to go.",
+  err_not_found: "No such code. It may be mistyped, expired, or already picked up.",
+  err_expired: "This item has expired and was cleaned up.", err_lookup_http: "Lookup failed (HTTP {status}).",
+  info_line: "Type: <b>{type}</b> · Size: <b>{size}</b> · Expires: <b>{time}</b>",
+  type_file: "File", type_text: "Text",
+  burn_warn: "Burn after reading: this item is destroyed once fetched — one pickup only.",
+  legacy_note: "This is a legacy share; the key is in the full link. Please open this page through the original link.",
+  decrypt_failed: "Decryption failed: wrong code, or the data is incomplete.",
+  downloaded: "Decrypted, downloading: {name}", decrypted_text: "Decrypted — the content is below.",
+  fetch_failed: "Fetch failed: {msg}", uploads_paused: "Uploads are paused by the admin.",
+  share_text: "Pickup link: {link} Code: {code} (open the link to download directly, or enter the code on the pickup page)",
+  out_note: "Valid until {time}; {tail}", out_note_burn: "burn after reading — destroyed after one pickup", out_note_multi: "can be picked up multiple times before expiry"
+},
+"ja": {
+  title: "ファイル宅配ボックス",
+  hero_h1: "ファイルを送って、<em>受取コード</em>で受け取る。",
+  hero_p: "ファイルとテキストはブラウザで暗号化してからアップロードされ、サーバーには暗号文だけが保存されます。リンクか6桁の受取コードを送れば、相手は開くだけで受け取れます。",
+  feat1_t: "ブラウザで暗号化", feat1_d: "AES-256で暗号化してから送信。サーバーは中身を見られません",
+  feat2_t: "コードが鍵", feat2_d: "鍵は受取コードから生成。コードがなければ復号できません",
+  feat3_t: "期限で自動消去", feat3_d: "1時間から30日まで。読み取り後消去も可能",
+  tab_send: "送る", tab_pick: "受け取る", seg_file: "ファイル", seg_text: "テキスト",
+  drop_hint: "タップしてファイルを選択", size_hint: "1ファイル最大 {mb} MB", remove_file: "削除して選び直す",
+  text_ph: "送りたいテキストを貼り付けてください。ブラウザで暗号化してからアップロードされます。",
+  exp_label: "有効期限", exp_1h: "1時間", exp_1d: "1日", exp_7d: "7日", exp_30d: "30日",
+  burn_label: "読み取り後消去（1回の受取で消去）", btn_send: "暗号化して受取コードを発行",
+  ok_line: "送信完了。受取コードを相手に伝えてください", code_label: "受 取 コ ー ド", copy_link: "リンクをコピー", copied: "コピー済み",
+  result_note: "リンクと受取コードは自動でクリップボードにコピーされます（ブラウザに止められた場合は上のコピーボタンを使ってください）。相手はリンクを開けばそのままダウンロードでき、受取コードだけでも「受け取る」タブから取得できます。コードは鍵そのものです。公開しないでください。",
+  btn_again: "もう1件送る", btn_lookup: "照会", btn_fetch: "取得して復号", copy_text: "テキストをコピー",
+  pick_note: "受取リンクから開くと自動で取得します。ファイルはダウンロードが始まり、テキストはそのまま表示されます。",
+  how1_t: "暗号化", how1_d: "内容はブラウザで AES-256-GCM により暗号化され、鍵は受取コードから PBKDF2（60万回）で生成されます。",
+  how2_t: "転送", how2_d: "暗号文は分割し複数接続で並行アップロード。長距離回線でも速度を出しやすくし、サーバーは暗号文だけを保存します。",
+  how3_t: "消去", how3_d: "期限切れは自動削除。読み取り後消去のものは1回の受取で消去され、コピーは残りません。",
+  footer_left: "ファイル宅配ボックス · サーバーは暗号文のみ保存",
+  need_file: "まずファイルを選んでください。", file_too_big: "ファイルが {mb} MB の上限を超えています。",
+  need_text: "まず送るテキストを入力してください。", text_too_long: "テキストが {n} 文字の上限を超えています。",
+  read_fail: "内容の読み取りに失敗しました：{msg}", encrypting: "暗号化しています…",
+  uploading: "暗号文をアップロード中… {pct}%", fetching: "暗号文を取得中… {pct}%", fetching_plain: "暗号文を取得中…",
+  decrypting: "復号しています…",
+  upload_failed_http: "アップロードに失敗しました（HTTP {status}）。もう一度お試しください。", network_error: "ネットワークエラーでアップロードに失敗しました。もう一度お試しください。",
+  auto_copied: "リンクと受取コードをクリップボードにコピーしました。そのまま貼って送ってください。",
+  copy_manual: "自動コピーがブラウザに止められました。上の「リンクをコピー」ボタンを使ってください。",
+  code_taken_final: "コードが何度も重複しました。もう一度お試しください。",
+  err_too_large: "サイズ上限を超えています。", err_uploads_disabled: "管理者がアップロードを停止しています。",
+  err_storage_full: "ボックスが満杯です（件数上限）。しばらくしてからお試しください。", err_rate_limited: "本日のアップロード上限に達しました。",
+  err_storage_error: "ストレージバックエンドのエラーです。後ほど再試行するか管理者に連絡してください。", err_bad_code: "受取コードの形式が正しくありません。",
+  code_incomplete: "受取コードは英数字6桁です。あと {n} 桁です。",
+  err_not_found: "その受取コードは見つかりません。入力ミス、期限切れ、または取得済みの可能性があります。",
+  err_expired: "このアイテムは期限切れで削除されました。", err_lookup_http: "照会に失敗しました（HTTP {status}）。",
+  info_line: "種類：<b>{type}</b> · サイズ：<b>{size}</b> · 期限：<b>{time}</b>",
+  type_file: "ファイル", type_text: "テキスト",
+  burn_warn: "読み取り後消去：取得するとこのアイテムは消去されます。取得は1回だけです。",
+  legacy_note: "これは旧形式の共有です。鍵は完全なリンクの中にあります。元のリンクからこのページを開いてください。",
+  decrypt_failed: "復号に失敗しました。受取コードが違うか、データが不完全です。",
+  downloaded: "復号しました。ダウンロード中：{name}", decrypted_text: "復号しました。内容は下にあります。",
+  fetch_failed: "取得に失敗しました：{msg}", uploads_paused: "管理者がアップロードを停止しています。",
+  share_text: "受取リンク：{link} 受取コード：{code}（リンクを開けば直接ダウンロードできます。受取ページでコード入力も可）",
+  out_note: "有効期限 {time}；{tail}", out_note_burn: "読み取り後消去：1回の受取で消去されます", out_note_multi: "期限内なら何度でも取得できます"
+},
+"ko": {
+  title: "파일 택배함",
+  hero_h1: "파일을 보내고, <em>수령 코드</em>로 받으세요.",
+  hero_p: "파일과 텍스트는 브라우저에서 암호화된 뒤 업로드되며, 서버에는 암호문만 저장됩니다. 링크나 6자리 수령 코드를 보내면 상대방은 열기만 하면 됩니다.",
+  feat1_t: "브라우저 암호화", feat1_d: "AES-256으로 암호화한 뒤 업로드합니다. 서버는 내용을 볼 수 없습니다",
+  feat2_t: "코드가 곧 열쇠", feat2_d: "키는 수령 코드에서 파생됩니다. 코드가 없으면 복호화할 수 없습니다",
+  feat3_t: "만료 시 자동 삭제", feat3_d: "1시간부터 30일까지 선택 가능, 읽은 뒤 삭제도 가능",
+  tab_send: "보내기", tab_pick: "받기", seg_file: "파일", seg_text: "텍스트",
+  drop_hint: "눌러서 파일 선택", size_hint: "파일당 최대 {mb} MB", remove_file: "제거하고 다시 선택",
+  text_ph: "보낼 텍스트를 붙여 넣으세요. 브라우저에서 암호화된 뒤 업로드됩니다.",
+  exp_label: "유효 기간", exp_1h: "1시간", exp_1d: "1일", exp_7d: "7일", exp_30d: "30일",
+  burn_label: "읽은 뒤 삭제 (한 번 받으면 삭제됨)", btn_send: "암호화하고 수령 코드 만들기",
+  ok_line: "보내기 완료, 수령 코드를 상대방에게 전하세요", code_label: "수 령 코 드", copy_link: "링크 복사", copied: "복사됨",
+  result_note: "업로드가 끝나면 링크와 수령 코드가 클립보드에 자동 복사됩니다(브라우저가 막으면 위의 복사 버튼을 누르세요). 상대방은 링크를 열면 바로 다운로드할 수 있고, 코드만으로도 이 페이지의 '받기'에서 입력해 받을 수 있습니다. 코드는 열쇠이니 공개된 곳에 올리지 마세요.",
+  btn_again: "하나 더 보내기", btn_lookup: "조회", btn_fetch: "받아서 복호화", copy_text: "텍스트 복사",
+  pick_note: "수령 링크로 열면 자동으로 받아옵니다. 파일은 다운로드가 시작되고, 텍스트는 바로 표시됩니다.",
+  how1_t: "암호화", how1_d: "내용은 브라우저에서 AES-256-GCM으로 암호화되며, 키는 수령 코드에서 PBKDF2(60만 회)로 파생됩니다.",
+  how2_t: "전송", how2_d: "암호문을 조각내어 여러 연결로 병렬 업로드해 장거리 회선에서도 속도를 확보합니다. 서버는 암호문만 저장합니다.",
+  how3_t: "정리", how3_d: "만료되면 자동 삭제됩니다. 읽은 뒤 삭제 항목은 한 번 받으면 즉시 삭제되며 사본이 남지 않습니다.",
+  footer_left: "파일 택배함 · 서버는 암호문만 저장합니다",
+  need_file: "먼저 파일을 선택하세요.", file_too_big: "파일이 {mb} MB 제한을 초과했습니다.",
+  need_text: "먼저 보낼 텍스트를 입력하세요.", text_too_long: "텍스트가 {n}자 제한을 초과했습니다.",
+  read_fail: "내용을 읽지 못했습니다: {msg}", encrypting: "암호화 중…",
+  uploading: "암호문 업로드 중… {pct}%", fetching: "암호문 받는 중… {pct}%", fetching_plain: "암호문 받는 중…",
+  decrypting: "복호화 중…",
+  upload_failed_http: "업로드 실패(HTTP {status}). 다시 시도하세요.", network_error: "네트워크 오류로 업로드에 실패했습니다. 다시 시도하세요.",
+  auto_copied: "링크와 수령 코드가 클립보드에 복사되었습니다. 그대로 붙여 넣어 보내세요.",
+  copy_manual: "브라우저가 자동 복사를 막았습니다. 위의 '링크 복사' 버튼을 사용하세요.",
+  code_taken_final: "코드가 여러 번 중복되었습니다. 다시 시도하세요.",
+  err_too_large: "크기 제한을 초과했습니다.", err_uploads_disabled: "관리자가 업로드를 중지했습니다.",
+  err_storage_full: "택배함이 가득 찼습니다(전체 개수 제한). 나중에 다시 시도하세요.", err_rate_limited: "오늘의 업로드 횟수 제한에 도달했습니다.",
+  err_storage_error: "스토리지 백엔드 오류입니다. 나중에 다시 시도하거나 관리자에게 문의하세요.", err_bad_code: "코드 형식이 올바르지 않습니다. 다시 시도하세요.",
+  code_incomplete: "수령 코드는 영문/숫자 6자리입니다. {n}자리 남았습니다.",
+  err_not_found: "그런 수령 코드가 없습니다. 잘못 입력했거나, 만료되었거나, 이미 받아 갔을 수 있습니다.",
+  err_expired: "이 항목은 만료되어 삭제되었습니다.", err_lookup_http: "조회 실패(HTTP {status}).",
+  info_line: "종류: <b>{type}</b> · 크기: <b>{size}</b> · 만료: <b>{time}</b>",
+  type_file: "파일", type_text: "텍스트",
+  burn_warn: "읽은 뒤 삭제: 받으면 이 항목은 삭제됩니다. 한 번만 받을 수 있습니다.",
+  legacy_note: "이것은 구형 공유입니다. 키가 전체 링크 안에 있으니 원래 링크로 이 페이지를 여세요.",
+  decrypt_failed: "복호화 실패: 코드가 틀렸거나 데이터가 완전하지 않습니다.",
+  downloaded: "복호화 완료, 다운로드 중: {name}", decrypted_text: "복호화되었습니다. 내용이 아래에 있습니다.",
+  fetch_failed: "받기 실패: {msg}", uploads_paused: "관리자가 업로드를 중지했습니다.",
+  share_text: "수령 링크: {link} 수령 코드: {code}(링크를 열면 바로 다운로드되며, 받기 페이지에서 코드를 입력해도 됩니다)",
+  out_note: "{time}까지 유효; {tail}", out_note_burn: "읽은 뒤 삭제: 한 번 받으면 삭제됩니다", out_note_multi: "유효 기간 내 여러 번 받을 수 있습니다"
+}
+};
+const LANG_NAMES = { "zh-CN": "简体中文", "zh-TW": "繁體中文", "en": "English", "ja": "日本語", "ko": "한국어" };
+function detectLang() {
+  const saved = localStorage.getItem("wjkdg-lang");
+  if (saved && I18N[saved]) return saved;
+  const n = (navigator.language || "zh-CN").toLowerCase();
+  if (n.startsWith("zh-tw") || n.startsWith("zh-hk") || n.startsWith("zh-mo")) return "zh-TW";
+  if (n.startsWith("zh")) return "zh-CN";
+  if (n.startsWith("ja")) return "ja";
+  if (n.startsWith("ko")) return "ko";
+  return "en";
+}
+let lang = detectLang();
+function t(key, vars) {
+  let s = (I18N[lang] && I18N[lang][key]) || I18N["zh-CN"][key] || key;
+  if (vars) for (const k in vars) s = s.split("{" + k + "}").join(String(vars[k]));
+  return s;
+}
+let lastResult = null, lastSendStatusKey = null, lastPickStatus = null;
+function renderSizeHint() { $("sizeHint").textContent = t("size_hint", { mb: Math.round(maxFileBytes / 1048576) }); }
+function renderOutNote() {
+  if (!lastResult) return;
+  $("outNote").textContent = t("out_note", { time: fmtTime(lastResult.expires_at), tail: lastResult.burn ? t("out_note_burn") : t("out_note_multi") });
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.getAttribute("data-i18n-html")); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.getAttribute("data-i18n-ph")); });
+  $("langSel").value = lang;
+  renderSizeHint();
+  renderOutNote();
+  if (pickMeta) renderPickInfo();
+  if (lastSendStatusKey && $("sendResult").style.display !== "none") {
+    $("sendMsg").className = "msg ok";
+    $("sendMsg").textContent = t(lastSendStatusKey);
+  }
+  if (lastPickStatus) {
+    $("pickMsg").className = "msg ok";
+    $("pickMsg").textContent = t(lastPickStatus.key, lastPickStatus.vars);
+  }
+}
+$("langSel").addEventListener("change", () => {
+  lang = $("langSel").value;
+  localStorage.setItem("wjkdg-lang", lang);
+  applyLang();
+});
 
 /* ---------- crypto helpers (also exercised by the Node roundtrip test) ---------- */
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -334,13 +622,13 @@ function fmtTime(ts) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") +
     " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
 }
-const ERR_TEXT = {
-  too_large: "超过大小上限。",
-  uploads_disabled: "管理员已暂停上传。",
-  storage_full: "柜子已满（达到总件数上限），请稍后再试。",
-  rate_limited: "你今天的上传次数已达上限。",
-  storage_error: "存储后端出错，请稍后重试或联系管理员。",
-  bad_code: "取件码格式不对，请重试。"
+const ERR_KEYS = {
+  too_large: "err_too_large",
+  uploads_disabled: "err_uploads_disabled",
+  storage_full: "err_storage_full",
+  rate_limited: "err_rate_limited",
+  storage_error: "err_storage_error",
+  bad_code: "err_bad_code"
 };
 
 /* tabs */
@@ -386,8 +674,8 @@ document.querySelectorAll("[data-copy]").forEach(btn => {
     const el = $(btn.getAttribute("data-copy"));
     if (el.select) el.select();
     navigator.clipboard.writeText(el.value).then(() => {
-      const old = btn.textContent; btn.textContent = "已复制";
-      setTimeout(() => btn.textContent = old, 1200);
+      const old = btn.textContent; btn.textContent = t("copied");
+      setTimeout(() => { btn.textContent = t(btn.getAttribute("data-copy") === "outLink" ? "copy_link" : "copy_text"); }, 1200);
     });
   };
 });
@@ -439,7 +727,7 @@ async function chunkedUpload(blobBytes, kind, code, onProgress) {
       const start = i * CHUNK_SIZE;
       const slice = new Blob([blobBytes.subarray(start, Math.min(total, start + CHUNK_SIZE))], { type: "application/octet-stream" });
       let ok = false, lastErr = null;
-      for (let t = 0; t < 3 && !ok; t++) {
+      for (let tt = 0; tt < 3 && !ok; tt++) {
         try {
           await sendPart(uploadId, i, slice, n => { loaded[i] = n; report(); });
           loaded[i] = slice.size; report(); ok = true;
@@ -447,7 +735,7 @@ async function chunkedUpload(blobBytes, kind, code, onProgress) {
       }
       if (!ok) {
         postJSON("/api/upload/abort", { upload_id: uploadId }).catch(() => {});
-        throw lastErr || new Error("分片上传失败");
+        throw lastErr || new Error("chunk upload failed");
       }
     }
   }
@@ -461,23 +749,24 @@ async function chunkedUpload(blobBytes, kind, code, onProgress) {
 $("btnSend").onclick = async () => {
   const msg = $("sendMsg");
   msg.className = "msg"; msg.textContent = "";
+  lastSendStatusKey = null;
   $("sendResult").style.display = "none";
   let plain, kind;
   try {
     if (mode === "file") {
-      if (!pickedFile) { msg.className = "msg err"; msg.textContent = "先选一个文件。"; return; }
-      if (pickedFile.size > maxFileBytes) { msg.className = "msg err"; msg.textContent = "文件超过 " + Math.round(maxFileBytes / 1048576) + " MB 上限。"; return; }
+      if (!pickedFile) { msg.className = "msg err"; msg.textContent = t("need_file"); return; }
+      if (pickedFile.size > maxFileBytes) { msg.className = "msg err"; msg.textContent = t("file_too_big", { mb: Math.round(maxFileBytes / 1048576) }); return; }
       const buf = new Uint8Array(await pickedFile.arrayBuffer());
       plain = packFile({ name: pickedFile.name, type: pickedFile.type || "application/octet-stream" }, buf);
       kind = "file";
     } else {
       const text = $("textInput").value;
-      if (!text) { msg.className = "msg err"; msg.textContent = "先输入要传的文字。"; return; }
-      if (text.length > maxTextChars) { msg.className = "msg err"; msg.textContent = "文字超过 " + maxTextChars + " 字上限。"; return; }
+      if (!text) { msg.className = "msg err"; msg.textContent = t("need_text"); return; }
+      if (text.length > maxTextChars) { msg.className = "msg err"; msg.textContent = t("text_too_long", { n: maxTextChars }); return; }
       plain = new TextEncoder().encode(text);
       kind = "text";
     }
-  } catch (e) { msg.className = "msg err"; msg.textContent = "读取内容失败：" + e.message; return; }
+  } catch (e) { msg.className = "msg err"; msg.textContent = t("read_fail", { msg: e.message }); return; }
 
   $("btnSend").disabled = true;
   $("progWrap").style.display = "block";
@@ -485,35 +774,40 @@ $("btnSend").onclick = async () => {
     let done = null;
     for (let attempt = 0; attempt < 5 && !done; attempt++) {
       const code = genCode();
-      msg.textContent = "正在加密…";
+      msg.textContent = t("encrypting");
       const key = await deriveKeyFromCode(code);
       const blob = await encryptWithKey(key, plain);
-      msg.textContent = "正在上传密文…";
+      msg.textContent = t("uploading", { pct: 0 });
       try {
         const res = await chunkedUpload(blob, kind, code, frac => {
           $("progBar").style.width = Math.round(frac * 100) + "%";
-          msg.textContent = "正在上传密文… " + Math.round(frac * 100) + "%";
+          msg.textContent = t("uploading", { pct: Math.round(frac * 100) });
         });
         done = { code, expires_at: res.expires_at };
       } catch (e) {
         if (e.res && e.res.json && e.res.json.error === "code_taken") continue;
-        if (e.res) throw new Error(ERR_TEXT[(e.res.json && e.res.json.error) || ""] || ("上传失败（HTTP " + e.res.status + "），请重试。"));
-        throw new Error("网络错误，上传失败，请重试。");
+        if (e.res) {
+          const k = ERR_KEYS[(e.res.json && e.res.json.error) || ""];
+          throw new Error(k ? t(k) : t("upload_failed_http", { status: e.res.status }));
+        }
+        throw new Error(t("network_error"));
       }
     }
-    if (!done) throw new Error("取件码多次重复，请再试一次。");
+    if (!done) throw new Error(t("code_taken_final"));
     const link = location.origin + "/#" + done.code;
+    lastResult = { expires_at: done.expires_at, burn: $("chkBurn").checked };
     $("outCode").innerHTML = done.code.split("").map(c => "<span>" + c + "</span>").join("");
     $("outLink").value = link;
-    $("outNote").textContent = "有效期至 " + fmtTime(done.expires_at) + ($("chkBurn").checked ? "；阅后即焚，被取走一次后立即销毁。" : "；有效期内可多次取件。");
+    renderOutNote();
     $("sendResult").style.display = "block";
     let copied = false;
     try {
-      await navigator.clipboard.writeText("文件快递柜取件链接：" + link + " 取件码：" + done.code + "（点开链接可直接下载，也可在取件页输入取件码）");
+      await navigator.clipboard.writeText(t("share_text", { link, code: done.code }));
       copied = true;
     } catch (e) {}
     msg.className = "msg ok";
-    msg.textContent = copied ? "链接和取件码已自动复制到剪贴板，直接粘贴发给对方就行。" : "浏览器没放行自动复制，点上面的「复制链接」按钮发给对方。";
+    lastSendStatusKey = copied ? "auto_copied" : "copy_manual";
+    msg.textContent = t(lastSendStatusKey);
     $("sendResult").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (e) {
     msg.className = "msg err"; msg.textContent = e.message;
@@ -538,7 +832,6 @@ otpCells.forEach((cell, i) => {
   cell.addEventListener("input", () => {
     let v = cell.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (v.length > 1) {
-      /* paste or autofill landed in one cell: distribute */
       const rest = (otpCells.slice(0, i).map(c => c.value).join("") + v).slice(0, 6);
       setCode(rest);
       const next = Math.min(rest.length, 5);
@@ -566,6 +859,13 @@ otpCells.forEach((cell, i) => {
 });
 
 let pickMeta = null, legacyKey = "";
+function renderPickInfo() {
+  if (!pickMeta) return;
+  $("pickInfo").innerHTML = t("info_line", {
+    type: pickMeta.kind === "file" ? t("type_file") : t("type_text"),
+    size: fmtSize(pickMeta.size), time: fmtTime(pickMeta.expires)
+  }) + (pickMeta.burn ? "<br><span class='burn-warn'>" + t("burn_warn") + "</span>" : "");
+}
 function parseFragment() {
   const h = location.hash.replace(/^#/, "");
   const m = h.match(/^([A-Za-z0-9]{6})(?:\.([A-Za-z0-9\-_]+))?$/);
@@ -582,16 +882,16 @@ async function doLookup(auto) {
   const code = $("inCode").value.trim().toUpperCase();
   const info = $("pickInfo"), msg = $("pickMsg");
   info.innerHTML = ""; msg.textContent = ""; msg.className = "msg";
+  lastPickStatus = null;
   $("btnFetch").style.display = "none"; $("textOut").style.display = "none"; $("textOutBtns").style.display = "none";
   pickMeta = null;
-  if (!/^[A-Z0-9]{6}$/.test(code)) { msg.className = "msg err"; msg.textContent = "取件码是 6 位字母数字，还差 " + (6 - code.length) + " 位。"; return; }
+  if (!/^[A-Z0-9]{6}$/.test(code)) { msg.className = "msg err"; msg.textContent = t("code_incomplete", { n: 6 - code.length }); return; }
   const r = await fetch("/api/item/" + code);
-  if (r.status === 404) { msg.className = "msg err"; msg.textContent = "没有这个取件码，可能输错了，或者已经过期、被取走了。"; return; }
-  if (r.status === 410) { msg.className = "msg err"; msg.textContent = "这件已经过期，被清理掉了。"; return; }
-  if (!r.ok) { msg.className = "msg err"; msg.textContent = "查询失败（HTTP " + r.status + "）。"; return; }
+  if (r.status === 404) { msg.className = "msg err"; msg.textContent = t("err_not_found"); return; }
+  if (r.status === 410) { msg.className = "msg err"; msg.textContent = t("err_expired"); return; }
+  if (!r.ok) { msg.className = "msg err"; msg.textContent = t("err_lookup_http", { status: r.status }); return; }
   pickMeta = await r.json();
-  info.innerHTML = "类型：<b>" + (pickMeta.kind === "file" ? "文件" : "文字") + "</b> · 大小：<b>" + fmtSize(pickMeta.size) + "</b> · 到期：<b>" + fmtTime(pickMeta.expires) + "</b>" +
-    (pickMeta.burn ? "<br><span class='burn-warn'>阅后即焚：取回后这件就会销毁，只能取这一次。</span>" : "");
+  renderPickInfo();
   if (auto) { doFetch(); }
   else { $("btnFetch").style.display = ""; $("btnFetch").scrollIntoView({ behavior: "smooth", block: "center" }); }
 }
@@ -624,7 +924,7 @@ async function fetchCipher(meta, onProgress) {
     const s = i * seg, e = Math.min(size - 1, s + seg - 1);
     if (s > e) return new Uint8Array(0);
     let lastErr = null;
-    for (let t = 0; t < 3; t++) {
+    for (let tt = 0; tt < 3; tt++) {
       try {
         const r = await fetch("/api/fetch/" + meta.code, { headers: { Range: "bytes=" + s + "-" + e } });
         if (r.status !== 206) throw new Error("range HTTP " + r.status);
@@ -634,7 +934,7 @@ async function fetchCipher(meta, onProgress) {
         return buf;
       } catch (err) { lastErr = err; }
     }
-    throw lastErr || new Error("分段下载失败");
+    throw lastErr || new Error("range download failed");
   }));
   const out = new Uint8Array(size);
   let off = 0;
@@ -647,10 +947,10 @@ async function doFetch() {
   msg.className = "msg"; msg.textContent = "";
   if (!pickMeta) { await doLookup(false); if (!pickMeta) return; }
   $("btnFetch").disabled = true;
-  msg.textContent = "正在取回密文…";
+  msg.textContent = t("fetching_plain");
   try {
-    const blob = await fetchCipher(pickMeta, frac => { msg.textContent = "正在取回密文… " + Math.round(frac * 100) + "%"; });
-    msg.textContent = "正在解密…";
+    const blob = await fetchCipher(pickMeta, frac => { msg.textContent = t("fetching", { pct: Math.round(frac * 100) }); });
+    msg.textContent = t("decrypting");
     let plain;
     try {
       if (pickMeta.kdf) {
@@ -660,11 +960,11 @@ async function doFetch() {
         plain = await decryptBytes(blob, legacyKey);
       } else {
         msg.className = "msg err";
-        msg.textContent = "这件是旧版分享，密钥在完整链接里，请通过原链接打开本页取件。";
+        msg.textContent = t("legacy_note");
         $("btnFetch").disabled = false;
         return;
       }
-    } catch (e) { msg.className = "msg err"; msg.textContent = "解密失败：取件码不对，或者数据不完整。"; $("btnFetch").disabled = false; return; }
+    } catch (e) { msg.className = "msg err"; msg.textContent = t("decrypt_failed"); $("btnFetch").disabled = false; return; }
     if (pickMeta.kind === "file") {
       const { header, bytes } = unpackFile(plain);
       const url = URL.createObjectURL(new Blob([bytes], { type: header.type || "application/octet-stream" }));
@@ -672,16 +972,16 @@ async function doFetch() {
       a.href = url; a.download = header.name || "download";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      msg.className = "msg ok"; msg.textContent = "已解密并开始下载：" + (header.name || "");
+      msg.className = "msg ok"; lastPickStatus = { key: "downloaded", vars: { name: header.name || "" } }; msg.textContent = t("downloaded", { name: header.name || "" });
     } else {
       $("textOut").value = new TextDecoder().decode(plain);
       $("textOut").style.display = "block";
       $("textOutBtns").style.display = "";
-      msg.className = "msg ok"; msg.textContent = "已解密，内容在下面。";
+      msg.className = "msg ok"; lastPickStatus = { key: "decrypted_text" }; msg.textContent = t("decrypted_text");
     }
     if (pickMeta.burn) { $("btnFetch").style.display = "none"; pickMeta = null; }
   } catch (e) {
-    msg.className = "msg err"; msg.textContent = "取回失败：" + e.message;
+    msg.className = "msg err"; msg.textContent = t("fetch_failed", { msg: e.message });
   }
   $("btnFetch").disabled = false;
 }
@@ -689,11 +989,12 @@ $("btnFetch").onclick = doFetch;
 
 /* server-driven limits (set in the admin panel) */
 fetch("/api/config").then(r => r.json()).then(cfg => {
-  if (cfg.max_file_bytes) { maxFileBytes = cfg.max_file_bytes; $("sizeHint").textContent = "单个文件最大 " + Math.round(cfg.max_file_bytes / 1048576) + " MB"; }
+  if (cfg.max_file_bytes) { maxFileBytes = cfg.max_file_bytes; renderSizeHint(); }
   if (cfg.max_text_chars) { maxTextChars = cfg.max_text_chars; }
-  if (cfg.uploads_enabled === false) { $("btnSend").disabled = true; $("sendMsg").className = "msg err"; $("sendMsg").textContent = "管理员已暂停上传。"; }
+  if (cfg.uploads_enabled === false) { $("btnSend").disabled = true; $("sendMsg").className = "msg err"; $("sendMsg").textContent = t("uploads_paused"); }
 }).catch(() => {});
 
+applyLang();
 parseFragment();
 </script>
 </body>
