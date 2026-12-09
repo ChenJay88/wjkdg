@@ -8,136 +8,207 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/static/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="加密文件与文字传输：浏览器端加密，凭取件码取件，服务器只存密文。">
+<meta name="description" content="加密文件与文字传输：浏览器端加密，取件码取件，服务器只存密文。">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:#f4f4f2; color:#222; font-size:14px; }
+  body { font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:#f4f4f2; color:#1f2328; font-size:14px; -webkit-font-smoothing:antialiased; }
+  a { color:#1d4ed8; }
   header { background:#23272e; color:#eee; }
-  .header-in { max-width:780px; margin:0 auto; padding:0 16px; height:52px; display:flex; align-items:center; justify-content:space-between; }
-  .logo { font-size:17px; font-weight:700; letter-spacing:2px; }
+  .header-in { max-width:860px; margin:0 auto; padding:0 20px; height:56px; display:flex; align-items:center; justify-content:space-between; }
+  .logo { font-size:17px; font-weight:700; letter-spacing:2px; display:flex; align-items:center; }
+  .logo img { border-radius:6px; margin-right:10px; }
   .logo span { color:#f0b429; }
   .header-note { font-size:12px; color:#9aa0a6; }
-  main { max-width:780px; margin:22px auto 40px; padding:0 16px; }
-  .tabs { display:flex; }
-  .tab { flex:1; text-align:center; padding:11px 0; background:#e8e8e6; border:1px solid #ddd; border-bottom:none; cursor:pointer; font-size:15px; color:#555; }
-  .tab:first-child { border-radius:6px 0 0 0; } .tab:last-child { border-radius:0 6px 0 0; }
-  .tab.active { background:#fff; color:#111; font-weight:700; }
-  .panel { background:#fff; border:1px solid #ddd; border-radius:0 0 6px 6px; padding:20px; }
-  .seg { display:inline-flex; border:1px solid #ccc; border-radius:5px; overflow:hidden; margin-bottom:14px; }
-  .seg button { border:none; background:#f4f4f2; padding:7px 18px; font-size:13.5px; cursor:pointer; color:#555; }
+  .hero { background:#ececea; border-bottom:1px solid #ddd; }
+  .hero-in { max-width:860px; margin:0 auto; padding:30px 20px 26px; }
+  .hero h1 { font-size:25px; font-weight:800; letter-spacing:1px; }
+  .hero h1 em { font-style:normal; color:#b8860b; }
+  .hero p { margin-top:8px; color:#555; font-size:14px; line-height:1.7; }
+  .feats { display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
+  .feat { flex:1; min-width:200px; background:#fff; border:1px solid #ddd; border-radius:10px; padding:12px 14px; display:flex; gap:11px; align-items:flex-start; }
+  .feat svg { flex:none; margin-top:1px; }
+  .feat b { display:block; font-size:13.5px; margin-bottom:2px; }
+  .feat span { font-size:12.5px; color:#777; line-height:1.55; display:block; }
+  main { max-width:860px; margin:24px auto 34px; padding:0 20px; }
+  .card { background:#fff; border:1px solid #ddd; border-radius:12px; box-shadow:0 1px 3px rgba(20,24,30,.05); overflow:hidden; }
+  .tabs { display:flex; background:#e8e8e6; padding:5px; gap:5px; }
+  .tab { flex:1; text-align:center; padding:10px 0; border-radius:8px; cursor:pointer; font-size:15px; color:#555; user-select:none; }
+  .tab.active { background:#fff; color:#111; font-weight:700; box-shadow:0 1px 2px rgba(20,24,30,.12); }
+  .panel { padding:22px; }
+  .seg { display:inline-flex; border:1px solid #ccc; border-radius:8px; overflow:hidden; margin-bottom:16px; }
+  .seg button { border:none; background:#f4f4f2; padding:8px 20px; font-size:13.5px; cursor:pointer; color:#555; }
   .seg button.active { background:#23272e; color:#fff; }
-  .drop { border:1.5px dashed #bbb; border-radius:6px; padding:34px 16px; text-align:center; color:#777; cursor:pointer; }
-  .drop:hover, .drop.over { border-color:#1d4ed8; color:#1d4ed8; background:#f5f8ff; }
-  .drop .fname { color:#111; font-weight:600; word-break:break-all; }
-  textarea { width:100%; border:1px solid #ccc; border-radius:6px; padding:10px; font-size:14px; line-height:1.6; resize:vertical; font-family:inherit; }
-  .opts { display:flex; flex-wrap:wrap; gap:18px; align-items:center; margin:16px 0; font-size:13.5px; color:#444; }
-  .opts select { padding:6px 8px; border:1px solid #ccc; border-radius:5px; font-size:13.5px; background:#fff; }
+  .drop { border:1.5px dashed #b9b9b4; border-radius:10px; padding:38px 16px; text-align:center; color:#777; cursor:pointer; transition:border-color .15s, background .15s; }
+  .drop:hover, .drop.over { border-color:#b8860b; background:#fffaf0; color:#8a6408; }
+  .drop .fname { color:#111; font-weight:600; word-break:break-all; font-size:15px; }
+  .drop .fmeta { color:#888; font-size:12.5px; margin-top:4px; }
+  .drop .rm { color:#b91c1c; font-size:12.5px; margin-top:8px; display:inline-block; }
+  textarea { width:100%; border:1px solid #ccc; border-radius:10px; padding:12px; font-size:14px; line-height:1.65; resize:vertical; font-family:inherit; }
+  textarea:focus, input:focus, select:focus { outline:2px solid #f0b429; outline-offset:0; border-color:#b8860b; }
+  .opts { display:flex; flex-wrap:wrap; gap:20px; align-items:center; margin:18px 0; font-size:13.5px; color:#444; }
+  .opts select { padding:7px 9px; border:1px solid #ccc; border-radius:7px; font-size:13.5px; background:#fff; }
   .opts label { display:flex; align-items:center; gap:6px; cursor:pointer; }
-  .btn { display:inline-block; background:#1d4ed8; color:#fff; border:none; border-radius:6px; padding:11px 26px; font-size:15px; cursor:pointer; }
-  .btn:hover { background:#1e40af; }
-  .btn:disabled { background:#a8b8dd; cursor:not-allowed; }
-  .btn.grey { background:#e8e8e6; color:#333; border:1px solid #ccc; }
+  .btn { display:inline-block; background:#23272e; color:#fff; border:none; border-radius:9px; padding:12px 28px; font-size:15px; cursor:pointer; font-weight:600; letter-spacing:1px; }
+  .btn:hover { background:#171b21; }
+  .btn:disabled { background:#a9adb3; cursor:not-allowed; }
+  .btn.grey { background:#e8e8e6; color:#333; border:1px solid #ccc; font-weight:400; letter-spacing:0; }
   .btn.grey:hover { background:#ddd; }
+  .btn.block { display:block; width:100%; }
   .progress { height:8px; background:#eee; border-radius:4px; overflow:hidden; margin:14px 0; display:none; }
-  .progress i { display:block; height:100%; width:0; background:#1d4ed8; transition:width .15s; }
+  .progress i { display:block; height:100%; width:0; background:#f0b429; transition:width .15s; }
   .msg { font-size:13px; margin-top:10px; min-height:18px; }
   .msg.err { color:#b91c1c; } .msg.ok { color:#15803d; }
-  .result { display:none; border-top:1px solid #eee; margin-top:18px; padding-top:18px; }
-  .code-big { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:34px; letter-spacing:6px; font-weight:700; text-align:center; padding:12px 0 4px; }
-  .code-label { text-align:center; color:#888; font-size:12.5px; margin-bottom:14px; }
+  .result { display:none; border-top:1px solid #eee; margin-top:20px; padding-top:20px; }
+  .ok-line { display:flex; align-items:center; gap:8px; color:#15803d; font-weight:600; font-size:14.5px; margin-bottom:6px; }
+  .code-box { background:#fffaf0; border:1.5px dashed #d9a41c; border-radius:10px; padding:14px 10px 10px; margin:12px 0 14px; }
+  .code-big { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:36px; letter-spacing:8px; font-weight:700; text-align:center; color:#1f2328; }
+  .code-label { text-align:center; color:#a07d10; font-size:12.5px; margin-top:2px; letter-spacing:4px; }
   .field { display:flex; gap:8px; margin-bottom:10px; }
-  .field input { flex:1; border:1px solid #ccc; border-radius:5px; padding:9px 10px; font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; background:#fafafa; min-width:0; }
-  .field button { flex:none; padding:0 16px; border:1px solid #ccc; background:#f4f4f2; border-radius:5px; cursor:pointer; font-size:13px; }
+  .field input { flex:1; border:1px solid #ccc; border-radius:7px; padding:10px; font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; background:#fafafa; min-width:0; }
+  .field button { flex:none; padding:0 16px; border:1px solid #ccc; background:#f4f4f2; border-radius:7px; cursor:pointer; font-size:13px; }
   .field button:hover { background:#e8e8e6; }
   .note { font-size:12.5px; color:#888; line-height:1.7; }
   .pickrow { display:flex; gap:10px; flex-wrap:wrap; }
-  .pickrow input { border:1px solid #ccc; border-radius:5px; padding:10px; font-size:16px; }
-  #inCode { width:200px; font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:3px; text-transform:uppercase; }
+  .pickrow input { border:1px solid #ccc; border-radius:9px; padding:11px 14px; font-size:17px; }
+  #inCode { width:210px; font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:4px; text-transform:uppercase; }
   .info-line { font-size:13.5px; color:#444; margin:14px 0 4px; line-height:1.8; }
   .info-line b { color:#111; }
   .burn-warn { color:#b91c1c; font-weight:600; }
-  #textOut { display:none; margin-top:12px; }
-  footer { text-align:center; color:#999; font-size:12.5px; padding:0 16px 30px; line-height:1.8; }
-  @media (max-width:560px){ .code-big{ font-size:26px; letter-spacing:4px; } }
+  #textOut { display:none; margin-top:12px; background:#fffdf5; }
+  .how { display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
+  .how .step { flex:1; min-width:200px; background:#fff; border:1px solid #e2e2df; border-radius:10px; padding:13px 15px; }
+  .how .step b { font-size:13.5px; display:block; margin-bottom:4px; }
+  .how .step b i { font-style:normal; color:#b8860b; font-family:ui-monospace,Menlo,monospace; margin-right:7px; }
+  .how .step span { font-size:12.5px; color:#777; line-height:1.6; display:block; }
+  footer { border-top:1px solid #e2e2df; margin-top:6px; }
+  .footer-in { max-width:860px; margin:0 auto; padding:16px 20px 26px; color:#999; font-size:12.5px; line-height:1.9; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 20px; }
+  @media (max-width:560px){ .code-big{ font-size:27px; letter-spacing:5px; } .hero h1{ font-size:21px; } .panel{ padding:16px; } }
 </style>
 </head>
 <body>
 <header>
   <div class="header-in">
-    <div class="logo"><img src="/favicon.svg" alt="" width="27" height="27" style="vertical-align:-7px;margin-right:9px">文件<span>快递柜</span></div>
-    <div class="header-note">wjkdg.com · 浏览器端加密</div>
+    <div class="logo"><img src="/favicon.svg" alt="" width="28" height="28">文件<span>快递柜</span></div>
+    <div class="header-note">wjkdg.com · filecodebox.com</div>
   </div>
 </header>
-<main>
-  <div class="tabs">
-    <div class="tab active" id="tabSend">寄 件</div>
-    <div class="tab" id="tabPick">取 件</div>
-  </div>
 
-  <!-- SEND -->
-  <div class="panel" id="panelSend">
-    <div class="seg">
-      <button id="segFile" class="active">传文件</button>
-      <button id="segText">传文字</button>
-    </div>
-
-    <div id="fileBox">
-      <div class="drop" id="drop">
-        <div id="dropHint">点击选择文件，或把文件拖到这里<br><span style="font-size:12.5px" id="sizeHint">单个文件最大 100 MB</span></div>
-        <div class="fname" id="fileName" style="display:none"></div>
+<div class="hero">
+  <div class="hero-in">
+    <h1>传文件，凭<em>取件码</em>取件。</h1>
+    <p>文件和文字先在你的浏览器里加密再上传，服务器只存密文。把取件链接或 6 位取件码发给对方，对方点开就能取。</p>
+    <div class="feats">
+      <div class="feat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <div><b>浏览器端加密</b><span>AES-256 加密后再上传，服务器看不到内容</span></div>
       </div>
-      <input type="file" id="fileInput" style="display:none">
+      <div class="feat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L19 4m-3.5 3.5L18 10"/></svg>
+        <div><b>取件码即钥匙</b><span>密钥由取件码派生，没码谁也解不开</span></div>
+      </div>
+      <div class="feat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <div><b>到期自动销毁</b><span>1 小时到 30 天可选，可设阅后即焚</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="card">
+    <div class="tabs">
+      <div class="tab active" id="tabSend">寄 件</div>
+      <div class="tab" id="tabPick">取 件</div>
     </div>
 
-    <div id="textBox" style="display:none">
-      <textarea id="textInput" rows="7" placeholder="把要传的文字粘贴到这里。文字会在你的浏览器里加密后再上传。"></textarea>
+    <!-- SEND -->
+    <div class="panel" id="panelSend">
+      <div class="seg">
+        <button id="segFile" class="active">传文件</button>
+        <button id="segText">传文字</button>
+      </div>
+
+      <div id="fileBox">
+        <div class="drop" id="drop">
+          <div id="dropHint">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#b0b0aa" stroke-width="1.6" stroke-linecap="round" style="display:block;margin:0 auto 8px"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            点击选择文件，或把文件拖到这里<br><span style="font-size:12.5px" id="sizeHint">单个文件最大 100 MB</span>
+          </div>
+          <div id="filePicked" style="display:none">
+            <div class="fname" id="fileName"></div>
+            <div class="fmeta" id="fileMeta"></div>
+            <span class="rm" id="fileRemove">移除重选</span>
+          </div>
+        </div>
+        <input type="file" id="fileInput" style="display:none">
+      </div>
+
+      <div id="textBox" style="display:none">
+        <textarea id="textInput" rows="7" placeholder="把要传的文字粘贴到这里。文字会在你的浏览器里加密后再上传。"></textarea>
+      </div>
+
+      <div class="opts">
+        <span>有效期
+          <select id="selExp">
+            <option value="3600">1 小时</option>
+            <option value="86400" selected>1 天</option>
+            <option value="604800">7 天</option>
+            <option value="2592000">30 天</option>
+          </select>
+        </span>
+        <label><input type="checkbox" id="chkBurn"> 阅后即焚（取走一次就销毁）</label>
+      </div>
+
+      <button class="btn block" id="btnSend">加密并生成取件码</button>
+      <div class="progress" id="progWrap"><i id="progBar"></i></div>
+      <div class="msg" id="sendMsg"></div>
+
+      <div class="result" id="sendResult">
+        <div class="ok-line">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>
+          寄件成功
+        </div>
+        <div class="code-box">
+          <div class="code-big" id="outCode"></div>
+          <div class="code-label">取 件 码</div>
+        </div>
+        <div class="field"><input id="outLink" readonly><button data-copy="outLink">复制链接</button></div>
+        <p class="note" id="outNote"></p>
+        <p class="note">上传成功后会自动把链接和取件码复制到剪贴板（浏览器拦下时点上面的复制按钮）。把链接发给对方，点开就能直接下载；或者只告诉对方取件码，对方在本页「取件」里输码即可。取件码就是钥匙，别发到公开场合。</p>
+        <div style="margin-top:12px"><button class="btn grey" id="btnAgain">再寄一件</button></div>
+      </div>
     </div>
 
-    <div class="opts">
-      <span>有效期
-        <select id="selExp">
-          <option value="3600">1 小时</option>
-          <option value="86400" selected>1 天</option>
-          <option value="604800">7 天</option>
-          <option value="2592000">30 天</option>
-        </select>
-      </span>
-      <label><input type="checkbox" id="chkBurn"> 阅后即焚（取走一次就销毁）</label>
-    </div>
-
-    <button class="btn" id="btnSend">加密并生成取件码</button>
-    <div class="progress" id="progWrap"><i id="progBar"></i></div>
-    <div class="msg" id="sendMsg"></div>
-
-    <div class="result" id="sendResult">
-      <div class="code-big" id="outCode"></div>
-      <div class="code-label">取 件 码</div>
-      <div class="field"><input id="outLink" readonly><button data-copy="outLink">复制链接</button></div>
-      <p class="note" id="outNote"></p>
-      <p class="note">上传成功后会自动把链接和取件码复制到剪贴板（浏览器拦下时点上面的复制按钮）。把链接发给对方，点开就能直接下载；或者只告诉对方取件码，对方在本页「取件」里输码即可。取件码就是钥匙，别发到公开场合。</p>
-      <div style="margin-top:12px"><button class="btn grey" id="btnAgain">再寄一件</button></div>
+    <!-- PICKUP -->
+    <div class="panel" id="panelPick" style="display:none">
+      <div class="pickrow">
+        <input id="inCode" placeholder="输入取件码" maxlength="6" autocomplete="off">
+        <button class="btn" id="btnLookup">查 询</button>
+      </div>
+      <div class="info-line" id="pickInfo"></div>
+      <div class="msg" id="pickMsg"></div>
+      <button class="btn" id="btnFetch" style="display:none">取回并解密</button>
+      <textarea id="textOut" rows="8" readonly></textarea>
+      <div id="textOutBtns" style="display:none; margin-top:10px">
+        <button class="btn grey" data-copy="textOut">复制文字</button>
+      </div>
+      <p class="note" style="margin-top:14px">通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。</p>
     </div>
   </div>
 
-  <!-- PICKUP -->
-  <div class="panel" id="panelPick" style="display:none">
-    <div class="pickrow">
-      <input id="inCode" placeholder="输入取件码" maxlength="6" autocomplete="off">
-      <button class="btn" id="btnLookup">查 询</button>
-    </div>
-    <div class="info-line" id="pickInfo"></div>
-    <div class="msg" id="pickMsg"></div>
-    <button class="btn" id="btnFetch" style="display:none">取回并解密</button>
-    <textarea id="textOut" rows="8" readonly></textarea>
-    <div id="textOutBtns" style="display:none; margin-top:10px">
-      <button class="btn grey" data-copy="textOut">复制文字</button>
-    </div>
-    <p class="note" style="margin-top:14px">通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。</p>
+  <div class="how">
+    <div class="step"><b><i>01</i>加密</b><span>内容在浏览器里用 AES-256-GCM 加密，密钥由取件码经 PBKDF2 慢速哈希（60 万轮）派生。</span></div>
+    <div class="step"><b><i>02</i>传输</b><span>密文分片、多连接并行上传，长距离线路也尽量跑满；服务器只保存密文。</span></div>
+    <div class="step"><b><i>03</i>清理</b><span>到期自动删除；阅后即焚的件被取走一次后立即销毁，不留副本。</span></div>
   </div>
-
-  <p class="note" style="margin-top:14px">原理：文件和文字先在你的浏览器里用 AES-256-GCM 加密，加密密钥由取件码经慢速 KDF（PBKDF2，60 万轮）派生，服务器只收到密文，不知道取件码就解不开。取件码请像密码一样保管。到期自动删除。</p>
 </main>
-<footer>文件快递柜 · wjkdg.com / filecodebox.com<br>服务器只存密文 · 到期自动清理 · 大小与件数上限由后台设置</footer>
+
+<footer>
+  <div class="footer-in">
+    <span>文件快递柜 · 服务器只存密文 · 大小与件数上限由后台设置</span>
+    <span>wjkdg.com / filecodebox.com</span>
+  </div>
+</footer>
 
 <script>
 "use strict";
@@ -210,6 +281,14 @@ function fmtTime(ts) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") +
     " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
 }
+const ERR_TEXT = {
+  too_large: "超过大小上限。",
+  uploads_disabled: "管理员已暂停上传。",
+  storage_full: "柜子已满（达到总件数上限），请稍后再试。",
+  rate_limited: "你今天的上传次数已达上限。",
+  storage_error: "存储后端出错，请稍后重试或联系管理员。",
+  bad_code: "取件码格式不对，请重试。"
+};
 
 /* tabs */
 function showTab(pick) {
@@ -229,16 +308,23 @@ $("segText").onclick = () => { mode = "text"; $("segText").classList.add("active
 /* file picking */
 let pickedFile = null;
 const drop = $("drop"), fileInput = $("fileInput");
-drop.onclick = () => fileInput.click();
+drop.onclick = e => { if (e.target.id !== "fileRemove") fileInput.click(); };
 fileInput.onchange = () => { if (fileInput.files[0]) setFile(fileInput.files[0]); };
 ["dragover", "dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) setFile(f); });
+$("fileRemove").onclick = e => { e.stopPropagation(); clearFile(); };
 function setFile(f) {
   pickedFile = f;
-  $("fileName").textContent = f.name + "（" + fmtSize(f.size) + "）";
-  $("fileName").style.display = "";
+  $("fileName").textContent = f.name;
+  $("fileMeta").textContent = fmtSize(f.size);
+  $("filePicked").style.display = "";
   $("dropHint").style.display = "none";
+}
+function clearFile() {
+  pickedFile = null; fileInput.value = "";
+  $("filePicked").style.display = "none";
+  $("dropHint").style.display = "";
 }
 
 /* copy buttons */
@@ -253,26 +339,69 @@ document.querySelectorAll("[data-copy]").forEach(btn => {
   };
 });
 
-function uploadOnce(blob, kind, code) {
+/* ---------- chunked parallel upload ---------- */
+const CHUNK_SIZE = 4 * 1024 * 1024, UP_PARALLEL = 4;
+
+function postJSON(url, obj) {
+  return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) })
+    .then(async r => ({ status: r.status, json: await r.json().catch(() => null) }));
+}
+
+function sendPart(uploadId, index, slice, onPartProgress) {
   return new Promise((resolve, reject) => {
     const fd = new FormData();
-    fd.append("blob", new Blob([blob], { type: "application/octet-stream" }), "cipher.bin");
-    fd.append("kind", kind);
-    fd.append("expires_in", $("selExp").value);
-    fd.append("burn", $("chkBurn").checked ? "1" : "0");
-    fd.append("code", code);
-    fd.append("kdf", "1");
+    fd.append("upload_id", uploadId);
+    fd.append("index", String(index));
+    fd.append("chunk", slice, "part.bin");
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/upload");
-    xhr.upload.onprogress = e => { if (e.lengthComputable) $("progBar").style.width = Math.round(e.loaded / e.total * 100) + "%"; };
+    xhr.open("POST", "/api/upload/part");
+    xhr.upload.onprogress = e => { if (e.lengthComputable) onPartProgress(e.loaded); };
     xhr.onload = () => {
-      let json = null;
-      try { json = JSON.parse(xhr.responseText); } catch (e) {}
-      resolve({ status: xhr.status, json });
+      if (xhr.status === 200) resolve();
+      else reject(new Error("part HTTP " + xhr.status));
     };
-    xhr.onerror = () => reject(new Error("网络错误，上传失败。"));
+    xhr.onerror = () => reject(new Error("part network error"));
     xhr.send(fd);
   });
+}
+
+async function chunkedUpload(blobBytes, kind, code, onProgress) {
+  const total = blobBytes.length;
+  const chunks = Math.max(1, Math.ceil(total / CHUNK_SIZE));
+  const init = await postJSON("/api/upload/init", {
+    kind, code, kdf: true,
+    expires_in: $("selExp").value,
+    burn: $("chkBurn").checked,
+    total_size: total, chunks
+  });
+  if (init.status !== 200) { const e = new Error("init failed"); e.res = init; throw e; }
+  const uploadId = init.json.upload_id;
+  const loaded = new Array(chunks).fill(0);
+  const report = () => onProgress(loaded.reduce((a, b) => a + b, 0) / total);
+  let next = 0;
+  async function worker() {
+    while (true) {
+      const i = next++;
+      if (i >= chunks) return;
+      const start = i * CHUNK_SIZE;
+      const slice = new Blob([blobBytes.subarray(start, Math.min(total, start + CHUNK_SIZE))], { type: "application/octet-stream" });
+      let ok = false, lastErr = null;
+      for (let t = 0; t < 3 && !ok; t++) {
+        try {
+          await sendPart(uploadId, i, slice, n => { loaded[i] = n; report(); });
+          loaded[i] = slice.size; report(); ok = true;
+        } catch (err) { lastErr = err; loaded[i] = 0; report(); }
+      }
+      if (!ok) {
+        postJSON("/api/upload/abort", { upload_id: uploadId }).catch(() => {});
+        throw lastErr || new Error("分片上传失败");
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(UP_PARALLEL, chunks) }, worker));
+  const done = await postJSON("/api/upload/complete", { upload_id: uploadId });
+  if (done.status !== 200) { const e = new Error("complete failed"); e.res = done; throw e; }
+  return done.json;
 }
 
 /* send */
@@ -307,17 +436,17 @@ $("btnSend").onclick = async () => {
       const key = await deriveKeyFromCode(code);
       const blob = await encryptWithKey(key, plain);
       msg.textContent = "正在上传密文…";
-      const res = await uploadOnce(blob, kind, code);
-      if (res.status === 200) { done = { code, expires_at: res.json.expires_at }; break; }
-      if (res.json && res.json.error === "code_taken") continue;
-      const errText = {
-        too_large: "超过大小上限。",
-        uploads_disabled: "管理员已暂停上传。",
-        storage_full: "柜子已满（达到总件数上限），请稍后再试。",
-        rate_limited: "你今天的上传次数已达上限。",
-        storage_error: "存储后端出错，请稍后重试或联系管理员。"
-      }[(res.json && res.json.error) || ""];
-      throw new Error(errText || ("上传失败（HTTP " + res.status + "），请重试。"));
+      try {
+        const res = await chunkedUpload(blob, kind, code, frac => {
+          $("progBar").style.width = Math.round(frac * 100) + "%";
+          msg.textContent = "正在上传密文… " + Math.round(frac * 100) + "%";
+        });
+        done = { code, expires_at: res.expires_at };
+      } catch (e) {
+        if (e.res && e.res.json && e.res.json.error === "code_taken") continue;
+        if (e.res) throw new Error(ERR_TEXT[(e.res.json && e.res.json.error) || ""] || ("上传失败（HTTP " + e.res.status + "），请重试。"));
+        throw new Error("网络错误，上传失败，请重试。");
+      }
     }
     if (!done) throw new Error("取件码多次重复，请再试一次。");
     const link = location.origin + "/#" + done.code;
@@ -331,16 +460,16 @@ $("btnSend").onclick = async () => {
       copied = true;
     } catch (e) {}
     msg.className = "msg ok";
-    msg.textContent = copied ? "完成，链接和取件码已自动复制到剪贴板，直接粘贴发给对方就行。" : "完成。浏览器没放行自动复制，点上面的「复制链接」按钮发给对方。";
+    msg.textContent = copied ? "链接和取件码已自动复制到剪贴板，直接粘贴发给对方就行。" : "浏览器没放行自动复制，点上面的「复制链接」按钮发给对方。";
   } catch (e) {
     msg.className = "msg err"; msg.textContent = e.message;
   }
   $("btnSend").disabled = false;
   $("progWrap").style.display = "none"; $("progBar").style.width = "0";
 };
-$("btnAgain").onclick = () => { $("sendResult").style.display = "none"; $("sendMsg").textContent = ""; pickedFile = null; fileInput.value = ""; $("fileName").style.display = "none"; $("dropHint").style.display = ""; $("textInput").value = ""; window.scrollTo({ top: 0, behavior: "smooth" }); };
+$("btnAgain").onclick = () => { $("sendResult").style.display = "none"; $("sendMsg").textContent = ""; clearFile(); $("textInput").value = ""; window.scrollTo({ top: 0, behavior: "smooth" }); };
 
-/* pickup */
+/* ---------- pickup with parallel range download ---------- */
 let pickMeta = null, legacyKey = "";
 function parseFragment() {
   const h = location.hash.replace(/^#/, "");
@@ -374,6 +503,51 @@ async function doLookup(auto) {
 $("btnLookup").onclick = () => doLookup(false);
 $("inCode").addEventListener("keydown", e => { if (e.key === "Enter") doLookup(false); });
 
+async function fetchCipher(meta, onProgress) {
+  const DL_PARALLEL = 4, DL_THRESHOLD = 8 * 1024 * 1024;
+  if (meta.burn || meta.size <= DL_THRESHOLD) {
+    const r = await fetch("/api/fetch/" + meta.code);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    if (!r.body || !r.body.getReader) return new Uint8Array(await r.arrayBuffer());
+    const reader = r.body.getReader();
+    const parts = [];
+    let got = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value); got += value.length;
+      if (meta.size) onProgress(got / meta.size);
+    }
+    const out = new Uint8Array(got);
+    let off = 0;
+    parts.forEach(p => { out.set(p, off); off += p.length; });
+    return out;
+  }
+  const size = meta.size;
+  const seg = Math.ceil(size / DL_PARALLEL);
+  let finished = 0;
+  const bufs = await Promise.all(Array.from({ length: DL_PARALLEL }, async (_, i) => {
+    const s = i * seg, e = Math.min(size - 1, s + seg - 1);
+    if (s > e) return new Uint8Array(0);
+    let lastErr = null;
+    for (let t = 0; t < 3; t++) {
+      try {
+        const r = await fetch("/api/fetch/" + meta.code, { headers: { Range: "bytes=" + s + "-" + e } });
+        if (r.status !== 206) throw new Error("range HTTP " + r.status);
+        const buf = new Uint8Array(await r.arrayBuffer());
+        finished++;
+        onProgress(finished / DL_PARALLEL);
+        return buf;
+      } catch (err) { lastErr = err; }
+    }
+    throw lastErr || new Error("分段下载失败");
+  }));
+  const out = new Uint8Array(size);
+  let off = 0;
+  bufs.forEach(b => { out.set(b, off); off += b.length; });
+  return out;
+}
+
 async function doFetch() {
   const msg = $("pickMsg");
   msg.className = "msg"; msg.textContent = "";
@@ -381,9 +555,7 @@ async function doFetch() {
   $("btnFetch").disabled = true;
   msg.textContent = "正在取回密文…";
   try {
-    const r = await fetch("/api/fetch/" + pickMeta.code);
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const blob = new Uint8Array(await r.arrayBuffer());
+    const blob = await fetchCipher(pickMeta, frac => { msg.textContent = "正在取回密文… " + Math.round(frac * 100) + "%"; });
     msg.textContent = "正在解密…";
     let plain;
     try {
