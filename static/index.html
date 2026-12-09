@@ -275,6 +275,7 @@
   </div>
 </footer>
 
+<script src="/static/argon2.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -571,6 +572,14 @@ async function deriveKeyFromCode(code) {
     { name: "PBKDF2", salt: enc.encode("wjkdg.com:" + code), iterations: 600000, hash: "SHA-256" },
     base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
+async function deriveKeyArgon2(code) {
+  const res = await argon2.hash({
+    pass: code, salt: "wjkdg.com:" + code,
+    time: 3, mem: 65536, hashLen: 32, parallelism: 1,
+    type: argon2.ArgonType.Argon2id
+  });
+  return crypto.subtle.importKey("raw", res.hash, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
 async function encryptWithKey(key, plain) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain));
@@ -710,7 +719,7 @@ async function chunkedUpload(blobBytes, kind, code, onProgress) {
   const total = blobBytes.length;
   const chunks = Math.max(1, Math.ceil(total / CHUNK_SIZE));
   const init = await postJSON("/api/upload/init", {
-    kind, code, kdf: true,
+    kind, code, kdf: 2,
     expires_in: $("selExp").value,
     burn: $("chkBurn").checked,
     total_size: total, chunks
@@ -775,7 +784,7 @@ $("btnSend").onclick = async () => {
     for (let attempt = 0; attempt < 5 && !done; attempt++) {
       const code = genCode();
       msg.textContent = t("encrypting");
-      const key = await deriveKeyFromCode(code);
+      const key = await deriveKeyArgon2(code);
       const blob = await encryptWithKey(key, plain);
       msg.textContent = t("uploading", { pct: 0 });
       try {
@@ -953,7 +962,10 @@ async function doFetch() {
     msg.textContent = t("decrypting");
     let plain;
     try {
-      if (pickMeta.kdf) {
+      if (pickMeta.kdf === 2) {
+        const key = await deriveKeyArgon2(pickMeta.code);
+        plain = await decryptWithKey(key, blob);
+      } else if (pickMeta.kdf === 1) {
         const key = await deriveKeyFromCode(pickMeta.code);
         plain = await decryptWithKey(key, blob);
       } else if (legacyKey) {

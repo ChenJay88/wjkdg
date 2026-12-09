@@ -70,6 +70,16 @@ DEFAULT_SETTINGS = {
 SECRET_SETTING_KEYS = {"s3_secret_key", "webdav_password", "admin_password_hash"}
 
 app = Flask(__name__, static_folder="static")
+
+
+def _kdf_version(value):
+    """Normalize a client-supplied KDF version: 0=legacy random key,
+    1=PBKDF2, 2=Argon2id. Anything else falls back to 0."""
+    try:
+        version = int(value)
+    except (TypeError, ValueError):
+        return 0
+    return version if version in (0, 1, 2) else 0
 app.config["MAX_CONTENT_LENGTH"] = ABS_MAX_BYTES + 8 * 1024 * 1024
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -524,7 +534,7 @@ def upload():
     if expires_in not in EXPIRY_OPTIONS:
         return jsonify({"error": "bad_expiry"}), 400
     burn = 1 if request.form.get("burn") == "1" else 0
-    kdf = 1 if request.form.get("kdf") == "1" else 0
+    kdf = _kdf_version(request.form.get("kdf"))
     requested_code = (request.form.get("code") or "").strip().upper()
     if requested_code:
         if len(requested_code) != 6 or any(c not in CODE_ALPHABET for c in requested_code):
@@ -703,7 +713,7 @@ def upload_init():
         "expires_in": expires_in,
         "burn": 1 if data.get("burn") else 0,
         "code": requested_code,
-        "kdf": 1 if data.get("kdf") else 0,
+        "kdf": _kdf_version(data.get("kdf")),
         "total_size": total_size,
         "chunks": chunks,
         "ip_hash": ip_hash,
@@ -820,7 +830,7 @@ def item_info(code):
             "expires": row["expires"],
             "burn": bool(row["burn"]),
             "downloads": row["downloads"],
-            "kdf": bool(row["kdf"]) if "kdf" in row.keys() else False,
+            "kdf": int(row["kdf"]) if "kdf" in row.keys() and row["kdf"] is not None else 0,
         }
     )
 
