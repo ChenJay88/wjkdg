@@ -1,0 +1,79 @@
+# 文件快递柜 · wjkdg
+
+浏览器端加密的文件与文字传输工具：寄件人上传文件或文字，得到一个 6 位取件码；
+取件人凭码取件，或打开取件链接直接下载。服务器只存密文。
+
+线上实例：[wjkdg.com](https://wjkdg.com) / [filecodebox.com](https://filecodebox.com)
+
+<img src="static/favicon.svg" width="96" alt="文件快递柜图标">
+
+## 特性
+
+- **端到端加密**：内容在浏览器里用 AES-256-GCM（WebCrypto）加密后才上传，服务器拿到的只有密文
+- **取件码即钥匙**：加密密钥由取件码经 PBKDF2-SHA256（60 万轮）派生，服务器不知道取件码就解不开；取件链接 `/#取件码` 打开即自动取件解密
+- **文件与文字**：单文件最大 500 MB（后台可调），文字粘贴即传
+- **有效期与阅后即焚**：1 小时 / 1 天 / 7 天 / 30 天到期自动清理，可选取走一次即销毁
+- **多存储后端**：本机磁盘 / S3 兼容对象存储（AWS S3、Cloudflare R2、MinIO、阿里云 OSS、腾讯云 COS）/ WebDAV（Nextcloud、群晖、Alist），每件记录自己的后端，切换默认存储不影响旧件取件
+- **后台管理**：件数/容量/磁盘概览，单文件大小、总件数、单 IP 日上传数、文字字数等限制可调，存储配置与连接测试，文件列表与删除
+- **为长距离传输优化**：分片并行上传接口（4 MB 分片、多连接并发、单片重试）与 Range 并行下载
+- **零数据库服务依赖**：Python + Flask + SQLite，Docker 一条命令部署
+
+## 快速开始
+
+完整图文步骤见 [安装与使用文档](docs/INSTALL.md)（部署、反代配置、后台设置、三种存储后端的填法、备份升级、常见问题）。
+
+```bash
+docker compose up -d --build
+```
+
+- 前台：http://localhost:3003
+- 后台：http://localhost:3003/admin — 初始密码在 `data/admin-password.txt`（首次启动自动生成），登录后请在后台修改
+
+不用 Docker 时：
+
+```bash
+pip install -r requirements.txt
+DATA_DIR=./data gunicorn -b 0.0.0.0:8000 -w 2 --threads 4 app:app
+```
+
+生产环境建议在前面加一层 nginx/Caddy 反向代理并启用 HTTPS
+（WebCrypto 只在 HTTPS 或 localhost 下可用）。`client_max_body_size` 需不小于后台设置的文件上限。
+
+## 安全模型
+
+- 密钥派生：`PBKDF2-SHA256(code, salt="wjkdg.com:"+code, 600000)` → AES-256-GCM；IV 随机，密文格式为 `IV || ciphertext`
+- 取件码空间为 31 个字符的 6 位组合；慢速 KDF 让离线爆破成本很高，但取件码本质上就是密码，请勿公开传播
+- 旧版本（随机密钥放链接 `#CODE.key` 格式）的件仍可通过原链接取件，条目以 `kdf` 标志区分
+- 后台密码以哈希存储（Werkzeug），登录失败按真实 IP 限速；S3/WebDAV 密钥只存服务器数据库，后台页面只显示是否已设置
+
+## 存储后端
+
+在后台「存储设置」里配置并测试连接，然后切换「新上传默认存储」即可。
+已存件的密文留在原后端，取件时按记录回源，不受切换影响。后续新增后端：
+实现 `storage_save / storage_read / storage_delete / storage_test` 分发即可。
+
+## 图标
+
+站点图标为手工绘制的 SVG（`static/favicon.svg`，快递柜柜格 + 锁孔），
+PNG/ICO 为生成产物，不入库。在本地生成：
+
+```bash
+pip install Pillow
+python tools/generate_icons.py
+```
+
+## 目录结构
+
+```
+app.py                  # 全部后端（API、存储层、后台接口）
+static/index.html       # 前台（寄件/取件，含浏览器端加密）
+static/admin.html       # 后台管理页
+static/favicon.svg      # 图标源文件
+tools/generate_icons.py # 由 SVG 几何生成 PNG/ICO 图标
+Dockerfile / docker-compose.yml
+data/                   # 运行时数据（SQLite、密文、初始密码），不入库
+```
+
+## License
+
+MIT

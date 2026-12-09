@@ -1,0 +1,7 @@
+data/
+__pycache__/
+*.pyc
+.env
+# generated icon artifacts (regenerate with tools/generate_icons.py)
+static/*.png
+static/favicon.ico

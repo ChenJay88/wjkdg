@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文件快递柜</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/static/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="加密文件与文字传输：浏览器端加密，凭取件码取件，服务器只存密文。">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:#f4f4f2; color:#222; font-size:14px; }
+  header { background:#23272e; color:#eee; }
+  .header-in { max-width:780px; margin:0 auto; padding:0 16px; height:52px; display:flex; align-items:center; justify-content:space-between; }
+  .logo { font-size:17px; font-weight:700; letter-spacing:2px; }
+  .logo span { color:#f0b429; }
+  .header-note { font-size:12px; color:#9aa0a6; }
+  main { max-width:780px; margin:22px auto 40px; padding:0 16px; }
+  .tabs { display:flex; }
+  .tab { flex:1; text-align:center; padding:11px 0; background:#e8e8e6; border:1px solid #ddd; border-bottom:none; cursor:pointer; font-size:15px; color:#555; }
+  .tab:first-child { border-radius:6px 0 0 0; } .tab:last-child { border-radius:0 6px 0 0; }
+  .tab.active { background:#fff; color:#111; font-weight:700; }
+  .panel { background:#fff; border:1px solid #ddd; border-radius:0 0 6px 6px; padding:20px; }
+  .seg { display:inline-flex; border:1px solid #ccc; border-radius:5px; overflow:hidden; margin-bottom:14px; }
+  .seg button { border:none; background:#f4f4f2; padding:7px 18px; font-size:13.5px; cursor:pointer; color:#555; }
+  .seg button.active { background:#23272e; color:#fff; }
+  .drop { border:1.5px dashed #bbb; border-radius:6px; padding:34px 16px; text-align:center; color:#777; cursor:pointer; }
+  .drop:hover, .drop.over { border-color:#1d4ed8; color:#1d4ed8; background:#f5f8ff; }
+  .drop .fname { color:#111; font-weight:600; word-break:break-all; }
+  textarea { width:100%; border:1px solid #ccc; border-radius:6px; padding:10px; font-size:14px; line-height:1.6; resize:vertical; font-family:inherit; }
+  .opts { display:flex; flex-wrap:wrap; gap:18px; align-items:center; margin:16px 0; font-size:13.5px; color:#444; }
+  .opts select { padding:6px 8px; border:1px solid #ccc; border-radius:5px; font-size:13.5px; background:#fff; }
+  .opts label { display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .btn { display:inline-block; background:#1d4ed8; color:#fff; border:none; border-radius:6px; padding:11px 26px; font-size:15px; cursor:pointer; }
+  .btn:hover { background:#1e40af; }
+  .btn:disabled { background:#a8b8dd; cursor:not-allowed; }
+  .btn.grey { background:#e8e8e6; color:#333; border:1px solid #ccc; }
+  .btn.grey:hover { background:#ddd; }
+  .progress { height:8px; background:#eee; border-radius:4px; overflow:hidden; margin:14px 0; display:none; }
+  .progress i { display:block; height:100%; width:0; background:#1d4ed8; transition:width .15s; }
+  .msg { font-size:13px; margin-top:10px; min-height:18px; }
+  .msg.err { color:#b91c1c; } .msg.ok { color:#15803d; }
+  .result { display:none; border-top:1px solid #eee; margin-top:18px; padding-top:18px; }
+  .code-big { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:34px; letter-spacing:6px; font-weight:700; text-align:center; padding:12px 0 4px; }
+  .code-label { text-align:center; color:#888; font-size:12.5px; margin-bottom:14px; }
+  .field { display:flex; gap:8px; margin-bottom:10px; }
+  .field input { flex:1; border:1px solid #ccc; border-radius:5px; padding:9px 10px; font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; background:#fafafa; min-width:0; }
+  .field button { flex:none; padding:0 16px; border:1px solid #ccc; background:#f4f4f2; border-radius:5px; cursor:pointer; font-size:13px; }
+  .field button:hover { background:#e8e8e6; }
+  .note { font-size:12.5px; color:#888; line-height:1.7; }
+  .pickrow { display:flex; gap:10px; flex-wrap:wrap; }
+  .pickrow input { border:1px solid #ccc; border-radius:5px; padding:10px; font-size:16px; }
+  #inCode { width:200px; font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:3px; text-transform:uppercase; }
+  .info-line { font-size:13.5px; color:#444; margin:14px 0 4px; line-height:1.8; }
+  .info-line b { color:#111; }
+  .burn-warn { color:#b91c1c; font-weight:600; }
+  #textOut { display:none; margin-top:12px; }
+  footer { text-align:center; color:#999; font-size:12.5px; padding:0 16px 30px; line-height:1.8; }
+  @media (max-width:560px){ .code-big{ font-size:26px; letter-spacing:4px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div class="logo"><img src="/favicon.svg" alt="" width="27" height="27" style="vertical-align:-7px;margin-right:9px">文件<span>快递柜</span></div>
+    <div class="header-note">wjkdg.com · 浏览器端加密</div>
+  </div>
+</header>
+<main>
+  <div class="tabs">
+    <div class="tab active" id="tabSend">寄 件</div>
+    <div class="tab" id="tabPick">取 件</div>
+  </div>
+
+  <!-- SEND -->
+  <div class="panel" id="panelSend">
+    <div class="seg">
+      <button id="segFile" class="active">传文件</button>
+      <button id="segText">传文字</button>
+    </div>
+
+    <div id="fileBox">
+      <div class="drop" id="drop">
+        <div id="dropHint">点击选择文件，或把文件拖到这里<br><span style="font-size:12.5px" id="sizeHint">单个文件最大 100 MB</span></div>
+        <div class="fname" id="fileName" style="display:none"></div>
+      </div>
+      <input type="file" id="fileInput" style="display:none">
+    </div>
+
+    <div id="textBox" style="display:none">
+      <textarea id="textInput" rows="7" placeholder="把要传的文字粘贴到这里。文字会在你的浏览器里加密后再上传。"></textarea>
+    </div>
+
+    <div class="opts">
+      <span>有效期
+        <select id="selExp">
+          <option value="3600">1 小时</option>
+          <option value="86400" selected>1 天</option>
+          <option value="604800">7 天</option>
+          <option value="2592000">30 天</option>
+        </select>
+      </span>
+      <label><input type="checkbox" id="chkBurn"> 阅后即焚（取走一次就销毁）</label>
+    </div>
+
+    <button class="btn" id="btnSend">加密并生成取件码</button>
+    <div class="progress" id="progWrap"><i id="progBar"></i></div>
+    <div class="msg" id="sendMsg"></div>
+
+    <div class="result" id="sendResult">
+      <div class="code-big" id="outCode"></div>
+      <div class="code-label">取 件 码</div>
+      <div class="field"><input id="outLink" readonly><button data-copy="outLink">复制链接</button></div>
+      <p class="note" id="outNote"></p>
+      <p class="note">上传成功后会自动把链接和取件码复制到剪贴板（浏览器拦下时点上面的复制按钮）。把链接发给对方，点开就能直接下载；或者只告诉对方取件码，对方在本页「取件」里输码即可。取件码就是钥匙，别发到公开场合。</p>
+      <div style="margin-top:12px"><button class="btn grey" id="btnAgain">再寄一件</button></div>
+    </div>
+  </div>
+
+  <!-- PICKUP -->
+  <div class="panel" id="panelPick" style="display:none">
+    <div class="pickrow">
+      <input id="inCode" placeholder="输入取件码" maxlength="6" autocomplete="off">
+      <button class="btn" id="btnLookup">查 询</button>
+    </div>
+    <div class="info-line" id="pickInfo"></div>
+    <div class="msg" id="pickMsg"></div>
+    <button class="btn" id="btnFetch" style="display:none">取回并解密</button>
+    <textarea id="textOut" rows="8" readonly></textarea>
+    <div id="textOutBtns" style="display:none; margin-top:10px">
+      <button class="btn grey" data-copy="textOut">复制文字</button>
+    </div>
+    <p class="note" style="margin-top:14px">通过取件链接打开本页时会自动取件：文件会直接开始下载，文字会直接显示出来。</p>
+  </div>
+
+  <p class="note" style="margin-top:14px">原理：文件和文字先在你的浏览器里用 AES-256-GCM 加密，加密密钥由取件码经慢速 KDF（PBKDF2，60 万轮）派生，服务器只收到密文，不知道取件码就解不开。取件码请像密码一样保管。到期自动删除。</p>
+</main>
+<footer>文件快递柜 · wjkdg.com / filecodebox.com<br>服务器只存密文 · 到期自动清理 · 大小与件数上限由后台设置</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const MAX_FILE = 100 * 1024 * 1024;
+let maxFileBytes = MAX_FILE, maxTextChars = 200000;
+
+/* ---------- crypto helpers (also exercised by the Node roundtrip test) ---------- */
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function genCode() {
+  const a = new Uint8Array(6);
+  crypto.getRandomValues(a);
+  return Array.from(a, b => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
+}
+async function deriveKeyFromCode(code) {
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: enc.encode("wjkdg.com:" + code), iterations: 600000, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function encryptWithKey(key, plain) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain));
+  const blob = new Uint8Array(iv.length + ct.length);
+  blob.set(iv); blob.set(ct, iv.length);
+  return blob;
+}
+async function decryptWithKey(key, blob) {
+  const iv = blob.slice(0, 12);
+  const ct = blob.slice(12);
+  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct));
+}
+function b64urlDecode(str) {
+  str = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (str.length % 4) str += "=";
+  const bin = atob(str);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+/* legacy items (pre code-derived keys) carry a random key in the link */
+async function decryptBytes(blob, keyB64) {
+  const raw = b64urlDecode(keyB64);
+  const key = await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["decrypt"]);
+  return decryptWithKey(key, blob);
+}
+function packFile(headerObj, fileBytes) {
+  const header = new TextEncoder().encode(JSON.stringify(headerObj));
+  const out = new Uint8Array(4 + header.length + fileBytes.length);
+  new DataView(out.buffer).setUint32(0, header.length, false);
+  out.set(header, 4);
+  out.set(fileBytes, 4 + header.length);
+  return out;
+}
+function unpackFile(plain) {
+  const n = new DataView(plain.buffer, plain.byteOffset).getUint32(0, false);
+  const header = JSON.parse(new TextDecoder().decode(plain.slice(4, 4 + n)));
+  return { header, bytes: plain.slice(4 + n) };
+}
+/* ---------- end crypto helpers ---------- */
+
+function fmtSize(n) {
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+  return (n / 1024 / 1024).toFixed(2) + " MB";
+}
+function fmtTime(ts) {
+  const d = new Date(ts * 1000);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") +
+    " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+
+/* tabs */
+function showTab(pick) {
+  $("tabSend").classList.toggle("active", !pick);
+  $("tabPick").classList.toggle("active", pick);
+  $("panelSend").style.display = pick ? "none" : "";
+  $("panelPick").style.display = pick ? "" : "none";
+}
+$("tabSend").onclick = () => showTab(false);
+$("tabPick").onclick = () => showTab(true);
+
+/* send mode */
+let mode = "file";
+$("segFile").onclick = () => { mode = "file"; $("segFile").classList.add("active"); $("segText").classList.remove("active"); $("fileBox").style.display = ""; $("textBox").style.display = "none"; };
+$("segText").onclick = () => { mode = "text"; $("segText").classList.add("active"); $("segFile").classList.remove("active"); $("textBox").style.display = ""; $("fileBox").style.display = "none"; };
+
+/* file picking */
+let pickedFile = null;
+const drop = $("drop"), fileInput = $("fileInput");
+drop.onclick = () => fileInput.click();
+fileInput.onchange = () => { if (fileInput.files[0]) setFile(fileInput.files[0]); };
+["dragover", "dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) setFile(f); });
+function setFile(f) {
+  pickedFile = f;
+  $("fileName").textContent = f.name + "（" + fmtSize(f.size) + "）";
+  $("fileName").style.display = "";
+  $("dropHint").style.display = "none";
+}
+
+/* copy buttons */
+document.querySelectorAll("[data-copy]").forEach(btn => {
+  btn.onclick = () => {
+    const el = $(btn.getAttribute("data-copy"));
+    if (el.select) el.select();
+    navigator.clipboard.writeText(el.value).then(() => {
+      const old = btn.textContent; btn.textContent = "已复制";
+      setTimeout(() => btn.textContent = old, 1200);
+    });
+  };
+});
+
+function uploadOnce(blob, kind, code) {
+  return new Promise((resolve, reject) => {
+    const fd = new FormData();
+    fd.append("blob", new Blob([blob], { type: "application/octet-stream" }), "cipher.bin");
+    fd.append("kind", kind);
+    fd.append("expires_in", $("selExp").value);
+    fd.append("burn", $("chkBurn").checked ? "1" : "0");
+    fd.append("code", code);
+    fd.append("kdf", "1");
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/upload");
+    xhr.upload.onprogress = e => { if (e.lengthComputable) $("progBar").style.width = Math.round(e.loaded / e.total * 100) + "%"; };
+    xhr.onload = () => {
+      let json = null;
+      try { json = JSON.parse(xhr.responseText); } catch (e) {}
+      resolve({ status: xhr.status, json });
+    };
+    xhr.onerror = () => reject(new Error("网络错误，上传失败。"));
+    xhr.send(fd);
+  });
+}
+
+/* send */
+$("btnSend").onclick = async () => {
+  const msg = $("sendMsg");
+  msg.className = "msg"; msg.textContent = "";
+  $("sendResult").style.display = "none";
+  let plain, kind;
+  try {
+    if (mode === "file") {
+      if (!pickedFile) { msg.className = "msg err"; msg.textContent = "先选一个文件。"; return; }
+      if (pickedFile.size > maxFileBytes) { msg.className = "msg err"; msg.textContent = "文件超过 " + Math.round(maxFileBytes / 1048576) + " MB 上限。"; return; }
+      const buf = new Uint8Array(await pickedFile.arrayBuffer());
+      plain = packFile({ name: pickedFile.name, type: pickedFile.type || "application/octet-stream" }, buf);
+      kind = "file";
+    } else {
+      const text = $("textInput").value;
+      if (!text) { msg.className = "msg err"; msg.textContent = "先输入要传的文字。"; return; }
+      if (text.length > maxTextChars) { msg.className = "msg err"; msg.textContent = "文字超过 " + maxTextChars + " 字上限。"; return; }
+      plain = new TextEncoder().encode(text);
+      kind = "text";
+    }
+  } catch (e) { msg.className = "msg err"; msg.textContent = "读取内容失败：" + e.message; return; }
+
+  $("btnSend").disabled = true;
+  $("progWrap").style.display = "block";
+  try {
+    let done = null;
+    for (let attempt = 0; attempt < 5 && !done; attempt++) {
+      const code = genCode();
+      msg.textContent = "正在加密…";
+      const key = await deriveKeyFromCode(code);
+      const blob = await encryptWithKey(key, plain);
+      msg.textContent = "正在上传密文…";
+      const res = await uploadOnce(blob, kind, code);
+      if (res.status === 200) { done = { code, expires_at: res.json.expires_at }; break; }
+      if (res.json && res.json.error === "code_taken") continue;
+      const errText = {
+        too_large: "超过大小上限。",
+        uploads_disabled: "管理员已暂停上传。",
+        storage_full: "柜子已满（达到总件数上限），请稍后再试。",
+        rate_limited: "你今天的上传次数已达上限。",
+        storage_error: "存储后端出错，请稍后重试或联系管理员。"
+      }[(res.json && res.json.error) || ""];
+      throw new Error(errText || ("上传失败（HTTP " + res.status + "），请重试。"));
+    }
+    if (!done) throw new Error("取件码多次重复，请再试一次。");
+    const link = location.origin + "/#" + done.code;
+    $("outCode").textContent = done.code;
+    $("outLink").value = link;
+    $("outNote").textContent = "有效期至 " + fmtTime(done.expires_at) + ($("chkBurn").checked ? "；阅后即焚，被取走一次后立即销毁。" : "；有效期内可多次取件。");
+    $("sendResult").style.display = "block";
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText("文件快递柜取件链接：" + link + " 取件码：" + done.code + "（点开链接可直接下载，也可在取件页输入取件码）");
+      copied = true;
+    } catch (e) {}
+    msg.className = "msg ok";
+    msg.textContent = copied ? "完成，链接和取件码已自动复制到剪贴板，直接粘贴发给对方就行。" : "完成。浏览器没放行自动复制，点上面的「复制链接」按钮发给对方。";
+  } catch (e) {
+    msg.className = "msg err"; msg.textContent = e.message;
+  }
+  $("btnSend").disabled = false;
+  $("progWrap").style.display = "none"; $("progBar").style.width = "0";
+};
+$("btnAgain").onclick = () => { $("sendResult").style.display = "none"; $("sendMsg").textContent = ""; pickedFile = null; fileInput.value = ""; $("fileName").style.display = "none"; $("dropHint").style.display = ""; $("textInput").value = ""; window.scrollTo({ top: 0, behavior: "smooth" }); };
+
+/* pickup */
+let pickMeta = null, legacyKey = "";
+function parseFragment() {
+  const h = location.hash.replace(/^#/, "");
+  const m = h.match(/^([A-Za-z0-9]{6})(?:\.([A-Za-z0-9\-_]+))?$/);
+  if (m) {
+    $("inCode").value = m[1].toUpperCase();
+    legacyKey = m[2] || "";
+    showTab(true);
+    doLookup(true);
+  }
+}
+window.addEventListener("hashchange", parseFragment);
+
+async function doLookup(auto) {
+  const code = $("inCode").value.trim().toUpperCase();
+  const info = $("pickInfo"), msg = $("pickMsg");
+  info.innerHTML = ""; msg.textContent = ""; msg.className = "msg";
+  $("btnFetch").style.display = "none"; $("textOut").style.display = "none"; $("textOutBtns").style.display = "none";
+  pickMeta = null;
+  if (!/^[A-Z0-9]{6}$/.test(code)) { msg.className = "msg err"; msg.textContent = "取件码是 6 位字母数字。"; return; }
+  const r = await fetch("/api/item/" + code);
+  if (r.status === 404) { msg.className = "msg err"; msg.textContent = "没有这个取件码，可能输错了，或者已经过期、被取走了。"; return; }
+  if (r.status === 410) { msg.className = "msg err"; msg.textContent = "这件已经过期，被清理掉了。"; return; }
+  if (!r.ok) { msg.className = "msg err"; msg.textContent = "查询失败（HTTP " + r.status + "）。"; return; }
+  pickMeta = await r.json();
+  info.innerHTML = "类型：<b>" + (pickMeta.kind === "file" ? "文件" : "文字") + "</b> · 大小：<b>" + fmtSize(pickMeta.size) + "</b> · 到期：<b>" + fmtTime(pickMeta.expires) + "</b>" +
+    (pickMeta.burn ? "<br><span class='burn-warn'>阅后即焚：取回后这件就会销毁，只能取这一次。</span>" : "");
+  if (auto) { doFetch(); }
+  else { $("btnFetch").style.display = ""; }
+}
+$("btnLookup").onclick = () => doLookup(false);
+$("inCode").addEventListener("keydown", e => { if (e.key === "Enter") doLookup(false); });
+
+async function doFetch() {
+  const msg = $("pickMsg");
+  msg.className = "msg"; msg.textContent = "";
+  if (!pickMeta) { await doLookup(false); if (!pickMeta) return; }
+  $("btnFetch").disabled = true;
+  msg.textContent = "正在取回密文…";
+  try {
+    const r = await fetch("/api/fetch/" + pickMeta.code);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const blob = new Uint8Array(await r.arrayBuffer());
+    msg.textContent = "正在解密…";
+    let plain;
+    try {
+      if (pickMeta.kdf) {
+        const key = await deriveKeyFromCode(pickMeta.code);
+        plain = await decryptWithKey(key, blob);
+      } else if (legacyKey) {
+        plain = await decryptBytes(blob, legacyKey);
+      } else {
+        msg.className = "msg err";
+        msg.textContent = "这件是旧版分享，密钥在完整链接里，请通过原链接打开本页取件。";
+        $("btnFetch").disabled = false;
+        return;
+      }
+    } catch (e) { msg.className = "msg err"; msg.textContent = "解密失败：取件码不对，或者数据不完整。"; $("btnFetch").disabled = false; return; }
+    if (pickMeta.kind === "file") {
+      const { header, bytes } = unpackFile(plain);
+      const url = URL.createObjectURL(new Blob([bytes], { type: header.type || "application/octet-stream" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = header.name || "download";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      msg.className = "msg ok"; msg.textContent = "已解密并开始下载：" + (header.name || "");
+    } else {
+      $("textOut").value = new TextDecoder().decode(plain);
+      $("textOut").style.display = "block";
+      $("textOutBtns").style.display = "";
+      msg.className = "msg ok"; msg.textContent = "已解密，内容在下面。";
+    }
+    if (pickMeta.burn) { $("btnFetch").style.display = "none"; pickMeta = null; }
+  } catch (e) {
+    msg.className = "msg err"; msg.textContent = "取回失败：" + e.message;
+  }
+  $("btnFetch").disabled = false;
+}
+$("btnFetch").onclick = doFetch;
+
+/* server-driven limits (set in the admin panel) */
+fetch("/api/config").then(r => r.json()).then(cfg => {
+  if (cfg.max_file_bytes) { maxFileBytes = cfg.max_file_bytes; $("sizeHint").textContent = "单个文件最大 " + Math.round(cfg.max_file_bytes / 1048576) + " MB"; }
+  if (cfg.max_text_chars) { maxTextChars = cfg.max_text_chars; }
+  if (cfg.uploads_enabled === false) { $("btnSend").disabled = true; $("sendMsg").className = "msg err"; $("sendMsg").textContent = "管理员已暂停上传。"; }
+}).catch(() => {});
+
+parseFragment();
+</script>
+</body>
+</html>

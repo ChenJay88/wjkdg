@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>后台管理 · 文件快递柜</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:#f4f4f2; color:#222; font-size:14px; }
+  header { background:#23272e; color:#eee; }
+  .header-in { max-width:900px; margin:0 auto; padding:0 16px; height:52px; display:flex; align-items:center; justify-content:space-between; }
+  .logo { font-size:16px; font-weight:700; letter-spacing:2px; }
+  .logo span { color:#f0b429; }
+  .header-in a { color:#9aa0a6; font-size:13px; text-decoration:none; }
+  main { max-width:900px; margin:22px auto 40px; padding:0 16px; }
+  .card { background:#fff; border:1px solid #ddd; border-radius:6px; padding:18px 20px; margin-bottom:18px; }
+  .card h2 { font-size:15px; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #eee; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
+  .stat { background:#fafafa; border:1px solid #eee; border-radius:6px; padding:12px; }
+  .stat .v { font-size:20px; font-weight:700; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .stat .k { font-size:12px; color:#888; margin-top:2px; }
+  label.f { display:block; font-size:13px; color:#444; margin-bottom:12px; }
+  label.f input[type=text], label.f input[type=password], label.f input[type=number], label.f select {
+    display:block; width:100%; margin-top:5px; padding:8px 10px; border:1px solid #ccc; border-radius:5px; font-size:13.5px; background:#fff; }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:0 18px; }
+  .check { display:flex; align-items:center; gap:7px; font-size:13.5px; color:#444; margin-bottom:12px; cursor:pointer; }
+  .btn { background:#1d4ed8; color:#fff; border:none; border-radius:6px; padding:9px 20px; font-size:14px; cursor:pointer; }
+  .btn:hover { background:#1e40af; }
+  .btn.grey { background:#e8e8e6; color:#333; border:1px solid #ccc; }
+  .btn.grey:hover { background:#ddd; }
+  .btn.small { padding:5px 12px; font-size:12.5px; }
+  .btn.danger { background:#b91c1c; }
+  .btn.danger:hover { background:#991b1b; }
+  .msg { font-size:13px; margin-top:10px; min-height:18px; }
+  .msg.err { color:#b91c1c; } .msg.ok { color:#15803d; }
+  .note { font-size:12.5px; color:#888; line-height:1.7; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid #eee; }
+  th { color:#888; font-weight:600; font-size:12.5px; }
+  td.mono, .mono { font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .login-box { max-width:380px; margin:60px auto; }
+  .login-box input { width:100%; padding:11px; border:1px solid #ccc; border-radius:6px; font-size:15px; margin-bottom:12px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .spacer { flex:1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div class="logo"><img src="/favicon.svg" alt="" width="25" height="25" style="vertical-align:-6px;margin-right:8px">文件<span>快递柜</span> · 后台</div>
+    <div><a href="/">返回前台</a> &nbsp; <a href="#" id="logoutLink" style="display:none">退出登录</a></div>
+  </div>
+</header>
+<main>
+  <!-- login -->
+  <div class="card login-box" id="loginBox">
+    <h2>管理员登录</h2>
+    <input type="password" id="loginPw" placeholder="管理员密码" autocomplete="current-password">
+    <button class="btn" id="btnLogin" style="width:100%">登 录</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <div id="dash" style="display:none">
+    <!-- stats -->
+    <div class="card">
+      <h2>概览</h2>
+      <div class="grid">
+        <div class="stat"><div class="v" id="stItems">-</div><div class="k">在存件数</div></div>
+        <div class="stat"><div class="v" id="stBytes">-</div><div class="k">密文总大小</div></div>
+        <div class="stat"><div class="v" id="stToday">-</div><div class="k">今日上传</div></div>
+        <div class="stat"><div class="v" id="stDisk">-</div><div class="k">数据盘剩余</div></div>
+        <div class="stat"><div class="v" id="stBackend" style="font-size:15px;padding-top:4px">-</div><div class="k">新上传默认存到</div></div>
+        <div class="stat"><div class="v" id="stByBackend" style="font-size:13px;font-weight:400;line-height:1.7">-</div><div class="k">各存储占用</div></div>
+      </div>
+    </div>
+
+    <!-- transfer settings -->
+    <div class="card">
+      <h2>传输设置</h2>
+      <label class="check"><input type="checkbox" id="setUploadsEnabled"> 允许上传（关掉后前台不能再寄件，取件不受影响）</label>
+      <div class="cols">
+        <label class="f">单个文件大小上限（MB，1–500）
+          <input type="number" id="setMaxSize" min="1" max="500"></label>
+        <label class="f">文字长度上限（字）
+          <input type="number" id="setMaxText" min="100"></label>
+        <label class="f">在存总件数上限（0 = 不限）
+          <input type="number" id="setMaxItems" min="0"></label>
+        <label class="f">每个 IP 每天上传上限（0 = 不限）
+          <input type="number" id="setMaxPerIp" min="0"></label>
+      </div>
+      <button class="btn" data-save="transfer">保存传输设置</button>
+      <div class="msg" id="msgTransfer"></div>
+    </div>
+
+    <!-- storage settings -->
+    <div class="card">
+      <h2>存储设置</h2>
+      <label class="f">新上传默认存储
+        <select id="setBackend">
+          <option value="local">本机磁盘（服务器本地）</option>
+          <option value="s3">S3 兼容对象存储（AWS / R2 / MinIO / OSS / COS）</option>
+          <option value="webdav">WebDAV（Nextcloud / 群晖 / Alist）</option>
+        </select></label>
+      <p class="note" style="margin-bottom:14px">切换默认存储只影响之后的新上传；已经存好的件还留在原来的存储里，取件不受影响。每件都记着自己存在哪。</p>
+
+      <h2 style="margin-top:6px">S3 兼容对象存储</h2>
+      <div class="cols">
+        <label class="f">Endpoint（AWS 留空；R2 填 https://账户ID.r2.cloudflarestorage.com）
+          <input type="text" id="setS3Endpoint" placeholder="https://..."></label>
+        <label class="f">Bucket
+          <input type="text" id="setS3Bucket"></label>
+        <label class="f">Region（R2 填 auto）
+          <input type="text" id="setS3Region"></label>
+        <label class="f">对象前缀目录
+          <input type="text" id="setS3Prefix"></label>
+        <label class="f">Access Key
+          <input type="text" id="setS3Access"></label>
+        <label class="f">Secret Key（留空 = 不修改）
+          <input type="password" id="setS3Secret" placeholder=""></label>
+      </div>
+      <label class="check"><input type="checkbox" id="setS3PathStyle"> Path-style 寻址（MinIO / R2 建议勾选）</label>
+      <div class="row">
+        <button class="btn" data-save="s3">保存 S3 设置</button>
+        <button class="btn grey" id="btnTestS3">测试 S3 连接</button>
+        <span class="msg" id="msgS3"></span>
+      </div>
+
+      <h2 style="margin-top:20px">WebDAV</h2>
+      <div class="cols">
+        <label class="f">地址（目录的完整 URL）
+          <input type="text" id="setDavUrl" placeholder="https://dav.example.com/wjkdg"></label>
+        <label class="f">存放子目录
+          <input type="text" id="setDavPrefix"></label>
+        <label class="f">用户名
+          <input type="text" id="setDavUser"></label>
+        <label class="f">密码（留空 = 不修改）
+          <input type="password" id="setDavPass" placeholder=""></label>
+      </div>
+      <div class="row">
+        <button class="btn" data-save="webdav">保存 WebDAV 设置</button>
+        <button class="btn grey" id="btnTestDav">测试 WebDAV 连接</button>
+        <button class="btn grey" id="btnTestLocal">测试本机磁盘</button>
+        <span class="msg" id="msgDav"></span>
+      </div>
+    </div>
+
+    <!-- items -->
+    <div class="card">
+      <h2>文件列表</h2>
+      <div class="row" style="margin-bottom:10px">
+        <input type="text" id="q" placeholder="按取件码搜索" style="padding:8px 10px;border:1px solid #ccc;border-radius:5px" class="mono">
+        <button class="btn grey small" id="btnSearch">搜索</button>
+        <button class="btn grey small" id="btnRefresh">刷新</button>
+        <span class="note" id="itemsTotal"></span>
+      </div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>取件码</th><th>类型</th><th>大小</th><th>存储</th><th>上传时间</th><th>到期</th><th>下载</th><th>阅后即焚</th><th></th></tr></thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn grey small" id="btnPrev">上一页</button>
+        <button class="btn grey small" id="btnNext">下一页</button>
+        <span class="note" id="pageInfo"></span>
+      </div>
+    </div>
+
+    <!-- password -->
+    <div class="card">
+      <h2>修改管理员密码</h2>
+      <div class="cols">
+        <label class="f">当前密码<input type="password" id="pwCur"></label>
+        <label class="f">新密码（至少 8 位）<input type="password" id="pwNew"></label>
+      </div>
+      <button class="btn" id="btnPw">修改密码</button>
+      <div class="msg" id="msgPw"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+function fmtSize(n) { if (n < 1024) return n + " B"; if (n < 1048576) return (n / 1024).toFixed(1) + " KB"; if (n < 1073741824) return (n / 1048576).toFixed(2) + " MB"; return (n / 1073741824).toFixed(2) + " GB"; }
+function fmtTime(ts) { const d = new Date(ts * 1000); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+async function api(path, opts) { const r = await fetch(path, opts); let body = null; try { body = await r.json(); } catch (e) {} return { status: r.status, body }; }
+function setMsg(id, text, ok) { const el = $(id); el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
+
+async function checkLogin() {
+  const r = await api("/api/admin/me");
+  if (r.body && r.body.logged_in) { showDash(); } else { $("loginBox").style.display = ""; $("dash").style.display = "none"; $("logoutLink").style.display = "none"; }
+}
+$("btnLogin").onclick = async () => {
+  const r = await api("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("loginPw").value }) });
+  if (r.status === 200) { $("loginPw").value = ""; showDash(); }
+  else if (r.status === 429) setMsg("loginMsg", "尝试次数太多，等 10 分钟再试。", false);
+  else setMsg("loginMsg", "密码不对。", false);
+};
+$("loginPw").addEventListener("keydown", e => { if (e.key === "Enter") $("btnLogin").click(); });
+$("logoutLink").onclick = async e => { e.preventDefault(); await api("/api/admin/logout", { method: "POST" }); location.reload(); };
+
+function showDash() {
+  $("loginBox").style.display = "none"; $("dash").style.display = ""; $("logoutLink").style.display = "";
+  loadStats(); loadSettings(); loadItems();
+}
+async function loadStats() {
+  const r = await api("/api/admin/stats");
+  if (r.status !== 200) return;
+  const s = r.body;
+  $("stItems").textContent = s.items;
+  $("stBytes").textContent = fmtSize(s.bytes);
+  $("stToday").textContent = s.today_uploads;
+  $("stDisk").textContent = fmtSize(s.disk.free);
+  $("stBackend").textContent = { local: "本机磁盘", s3: "S3 对象存储", webdav: "WebDAV" }[s.default_backend] || s.default_backend;
+  const names = { local: "本机", s3: "S3", webdav: "WebDAV" };
+  $("stByBackend").innerHTML = Object.keys(s.by_backend).length
+    ? Object.entries(s.by_backend).map(([k, v]) => names[k] + "：" + v.items + " 件 / " + fmtSize(v.bytes)).join("<br>")
+    : "暂无";
+}
+async function loadSettings() {
+  const r = await api("/api/admin/settings");
+  if (r.status !== 200) return;
+  const s = r.body;
+  $("setUploadsEnabled").checked = s.uploads_enabled === "1";
+  $("setMaxSize").value = s.max_file_size_mb;
+  $("setMaxText").value = s.max_text_chars;
+  $("setMaxItems").value = s.max_items_total;
+  $("setMaxPerIp").value = s.max_uploads_per_ip_day;
+  $("setBackend").value = s.default_backend;
+  $("setS3Endpoint").value = s.s3_endpoint;
+  $("setS3Bucket").value = s.s3_bucket;
+  $("setS3Region").value = s.s3_region;
+  $("setS3Prefix").value = s.s3_prefix;
+  $("setS3Access").value = s.s3_access_key;
+  $("setS3Secret").value = "";
+  $("setS3Secret").placeholder = s.s3_secret_key_set ? "已设置，留空不改" : "未设置";
+  $("setS3PathStyle").checked = s.s3_path_style === "1";
+  $("setDavUrl").value = s.webdav_url;
+  $("setDavPrefix").value = s.webdav_prefix;
+  $("setDavUser").value = s.webdav_username;
+  $("setDavPass").value = "";
+  $("setDavPass").placeholder = s.webdav_password_set ? "已设置，留空不改" : "未设置";
+}
+async function saveSettings(payload, msgId) {
+  const r = await api("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  if (r.status === 200) { setMsg(msgId, "已保存。", true); loadStats(); }
+  else setMsg(msgId, "保存失败：" + (r.body && r.body.error ? r.body.error : ("HTTP " + r.status)), false);
+}
+document.querySelectorAll("[data-save]").forEach(btn => {
+  btn.onclick = () => {
+    const kind = btn.getAttribute("data-save");
+    if (kind === "transfer") saveSettings({
+      uploads_enabled: $("setUploadsEnabled").checked ? "1" : "0",
+      max_file_size_mb: $("setMaxSize").value, max_text_chars: $("setMaxText").value,
+      max_items_total: $("setMaxItems").value, max_uploads_per_ip_day: $("setMaxPerIp").value
+    }, "msgTransfer");
+    if (kind === "s3") saveSettings({
+      default_backend: $("setBackend").value,
+      s3_endpoint: $("setS3Endpoint").value, s3_bucket: $("setS3Bucket").value, s3_region: $("setS3Region").value,
+      s3_prefix: $("setS3Prefix").value, s3_access_key: $("setS3Access").value, s3_secret_key: $("setS3Secret").value,
+      s3_path_style: $("setS3PathStyle").checked ? "1" : "0"
+    }, "msgS3");
+    if (kind === "webdav") saveSettings({
+      default_backend: $("setBackend").value,
+      webdav_url: $("setDavUrl").value, webdav_prefix: $("setDavPrefix").value,
+      webdav_username: $("setDavUser").value, webdav_password: $("setDavPass").value
+    }, "msgDav");
+  };
+});
+async function testBackend(backend, msgId) {
+  setMsg(msgId, "正在测试（写入并回读一个小探针文件）…", true);
+  const r = await api("/api/admin/storage/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ backend }) });
+  if (r.status === 200) setMsg(msgId, (r.body.ok ? "✓ " : "✗ ") + r.body.message, r.body.ok);
+  else setMsg(msgId, "测试请求失败（HTTP " + r.status + "）", false);
+}
+$("btnTestS3").onclick = () => testBackend("s3", "msgS3");
+$("btnTestDav").onclick = () => testBackend("webdav", "msgDav");
+$("btnTestLocal").onclick = () => testBackend("local", "msgDav");
+
+let offset = 0; const LIMIT = 50;
+async function loadItems() {
+  const q = encodeURIComponent($("q").value.trim());
+  const r = await api("/api/admin/items?limit=" + LIMIT + "&offset=" + offset + (q ? "&q=" + q : ""));
+  if (r.status !== 200) return;
+  $("itemsTotal").textContent = "共 " + r.body.total + " 件";
+  $("pageInfo").textContent = "第 " + (Math.floor(offset / LIMIT) + 1) + " 页";
+  const tb = $("itemsBody"); tb.innerHTML = "";
+  r.body.items.forEach(it => {
+    const tr = document.createElement("tr");
+    const cells = [
+      ["mono", it.code], ["", it.kind === "file" ? "文件" : "文字"], ["", fmtSize(it.size)],
+      ["", { local: "本机", s3: "S3", webdav: "WebDAV" }[it.backend] || it.backend],
+      ["", fmtTime(it.created)], ["", fmtTime(it.expires)], ["", it.downloads], ["", it.burn ? "是" : ""]
+    ];
+    cells.forEach(([cls, val]) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = val; tr.appendChild(td); });
+    const td = document.createElement("td");
+    const del = document.createElement("button");
+    del.className = "btn danger small"; del.textContent = "删除";
+    del.onclick = async () => { if (!confirm("删除 " + it.code + "？取件人将无法再取。")) return; await api("/api/admin/items/" + it.code, { method: "DELETE" }); loadItems(); loadStats(); };
+    td.appendChild(del); tr.appendChild(td);
+    tb.appendChild(tr);
+  });
+}
+$("btnSearch").onclick = () => { offset = 0; loadItems(); };
+$("btnRefresh").onclick = () => loadItems();
+$("btnPrev").onclick = () => { offset = Math.max(0, offset - LIMIT); loadItems(); };
+$("btnNext").onclick = () => { offset += LIMIT; loadItems(); };
+
+$("btnPw").onclick = async () => {
+  const r = await api("/api/admin/password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ current: $("pwCur").value, new: $("pwNew").value }) });
+  if (r.status === 200) { setMsg("msgPw", "密码已修改。", true); $("pwCur").value = ""; $("pwNew").value = ""; }
+  else setMsg("msgPw", "修改失败：" + (r.body && r.body.error ? r.body.error : r.status), false);
+};
+
+checkLogin();
+</script>
+</body>
+</html>

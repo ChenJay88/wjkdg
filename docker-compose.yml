@@ -1,0 +1,11 @@
+services:
+  wjkdg:
+    build: .
+    container_name: wjkdg
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3003:8000"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=Asia/Shanghai
