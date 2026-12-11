@@ -36,7 +36,7 @@ DATA_DIR = os.environ.get("DATA_DIR", "/data")
 BLOB_DIR = os.path.join(DATA_DIR, "blobs")
 TMP_DIR = os.path.join(DATA_DIR, "tmp")
 DB_PATH = os.path.join(DATA_DIR, "items.db")
-ABS_MAX_BYTES = 500 * 1024 * 1024  # hard ceiling regardless of admin setting
+ABS_MAX_BYTES = 10 * 1024 * 1024 * 1024  # hard ceiling: 10 GB total per item
 EXPIRY_OPTIONS = {3600, 86400, 604800, 2592000}  # 1h / 1d / 7d / 30d
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 BACKENDS = ("local", "s3", "webdav")
@@ -49,6 +49,7 @@ DEFAULT_SETTINGS = {
     "max_file_size_mb": "100",
     "max_items_total": "0",          # 0 = unlimited
     "max_uploads_per_ip_day": "0",   # 0 = unlimited
+    "min_free_disk_gb": "15",        # local backend: refuse uploads that would leave less free disk (0 = off)
     "max_text_chars": "200000",
     "default_backend": "local",
     # S3-compatible
@@ -579,6 +580,9 @@ def upload():
                 out.write(chunk)
         if size == 0:
             return jsonify({"error": "empty"}), 400
+        err = _disk_guard_error(size, already_on_disk=size)
+        if err:
+            return err
 
         backend = get_setting("default_backend")
         if backend not in BACKENDS:
@@ -621,7 +625,30 @@ def _validate_code(requested_code):
     return None
 
 
-def _limits_error(kind, total_size, ip_hash):
+def _disk_guard_error(total_size, already_on_disk=0):
+    """Refuse a local-backend upload that would eat into the free-disk reserve.
+
+    The locker shares its host (and disk) with other sites, and uploads are
+    anonymous: without this, a handful of max-size items can fill the disk
+    and take every site on the box down. already_on_disk counts bytes of
+    this same upload already written (chunk parts / assembled tmp), so the
+    check at completion does not double-count them.
+    """
+    if not total_size or get_setting("default_backend") != "local":
+        return None
+    reserve_gb = setting_int("min_free_disk_gb", 15)
+    if reserve_gb <= 0:
+        return None
+    try:
+        free = shutil.disk_usage(DATA_DIR).free
+    except OSError:
+        return None
+    if free + already_on_disk - total_size < reserve_gb * 1024 ** 3:
+        return jsonify({"error": "storage_full"}), 429
+    return None
+
+
+def _limits_error(kind, total_size, ip_hash, already_on_disk=0):
     """Shared quota checks for single-shot and chunked uploads."""
     if get_setting("uploads_enabled") != "1":
         return jsonify({"error": "uploads_disabled"}), 403
@@ -645,7 +672,7 @@ def _limits_error(kind, total_size, ip_hash):
             ).fetchone()["c"]
             if cnt >= per_day:
                 return jsonify({"error": "rate_limited"}), 429
-    return None
+    return _disk_guard_error(total_size, already_on_disk)
 
 
 def _store_and_insert(tmp_path, code, kind, size, expires_in, burn, kdf, ip_hash):
@@ -694,7 +721,7 @@ def upload_init():
         return jsonify({"error": "bad_params"}), 400
     if expires_in not in EXPIRY_OPTIONS:
         return jsonify({"error": "bad_expiry"}), 400
-    if total_size <= 0 or not (1 <= chunks <= 2000):
+    if total_size <= 0 or not (1 <= chunks <= 3000):
         return jsonify({"error": "bad_params"}), 400
     requested_code = (data.get("code") or "").strip().upper()
     if requested_code:
@@ -752,8 +779,14 @@ def upload_part():
                 os.remove(path)
                 return jsonify({"error": "chunk_too_large"}), 413
             out.write(data)
-    received = sum(1 for n in os.listdir(sdir) if n.startswith("part-"))
-    return jsonify({"ok": True, "received": received})
+    part_names = [n for n in os.listdir(sdir) if n.startswith("part-")]
+    received_bytes = sum(os.path.getsize(os.path.join(sdir, n)) for n in part_names)
+    if received_bytes > meta["total_size"]:
+        # Declared total was checked at init; parts beyond it are abuse and
+        # would otherwise let one session park far more than the cap on disk.
+        shutil.rmtree(sdir, ignore_errors=True)
+        return jsonify({"error": "too_large"}), 413
+    return jsonify({"ok": True, "received": len(part_names)})
 
 
 @app.route("/api/upload/complete", methods=["POST"])
@@ -785,6 +818,11 @@ def upload_complete():
             os.remove(tmp_path)
             shutil.rmtree(sdir, ignore_errors=True)
             return jsonify({"error": "size_mismatch"}), 400
+        err = _limits_error(meta["kind"], size, meta["ip_hash"], already_on_disk=size)
+        if err:
+            os.remove(tmp_path)
+            shutil.rmtree(sdir, ignore_errors=True)
+            return err
         code = meta["code"] or new_code()
         if meta["code"]:
             err = _validate_code(meta["code"])
@@ -982,7 +1020,7 @@ def admin_settings_post():
             continue  # empty secret field = keep existing
         pairs[key] = str(value)
     # validation
-    for key in ("max_file_size_mb", "max_items_total", "max_uploads_per_ip_day", "max_text_chars"):
+    for key in ("max_file_size_mb", "max_items_total", "max_uploads_per_ip_day", "max_text_chars", "min_free_disk_gb"):
         if key in pairs:
             try:
                 v = int(pairs[key])

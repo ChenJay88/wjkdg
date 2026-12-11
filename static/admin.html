@@ -82,14 +82,16 @@
       <h2>传输设置</h2>
       <label class="check"><input type="checkbox" id="setUploadsEnabled"> 允许上传（关掉后前台不能再寄件，取件不受影响）</label>
       <div class="cols">
-        <label class="f">单个文件大小上限（MB，1–500）
-          <input type="number" id="setMaxSize" min="1" max="500"></label>
+        <label class="f">单个文件大小上限（MB，1–10240）
+          <input type="number" id="setMaxSize" min="1" max="10240"></label>
         <label class="f">文字长度上限（字）
           <input type="number" id="setMaxText" min="100"></label>
         <label class="f">在存总件数上限（0 = 不限）
           <input type="number" id="setMaxItems" min="0"></label>
         <label class="f">每个 IP 每天上传上限（0 = 不限）
           <input type="number" id="setMaxPerIp" min="0"></label>
+        <label class="f">本机磁盘保留空闲（GB，低于此值拒绝上传，0 = 关闭）
+          <input type="number" id="setMinFreeDisk" min="0"></label>
       </div>
       <button class="btn" data-save="transfer">保存传输设置</button>
       <div class="msg" id="msgTransfer"></div>
@@ -230,6 +232,7 @@ async function loadSettings() {
   $("setMaxText").value = s.max_text_chars;
   $("setMaxItems").value = s.max_items_total;
   $("setMaxPerIp").value = s.max_uploads_per_ip_day;
+  $("setMinFreeDisk").value = s.min_free_disk_gb ?? 15;
   $("setBackend").value = s.default_backend;
   $("setS3Endpoint").value = s.s3_endpoint;
   $("setS3Bucket").value = s.s3_bucket;
@@ -256,7 +259,8 @@ document.querySelectorAll("[data-save]").forEach(btn => {
     if (kind === "transfer") saveSettings({
       uploads_enabled: $("setUploadsEnabled").checked ? "1" : "0",
       max_file_size_mb: $("setMaxSize").value, max_text_chars: $("setMaxText").value,
-      max_items_total: $("setMaxItems").value, max_uploads_per_ip_day: $("setMaxPerIp").value
+      max_items_total: $("setMaxItems").value, max_uploads_per_ip_day: $("setMaxPerIp").value,
+      min_free_disk_gb: $("setMinFreeDisk").value
     }, "msgTransfer");
     if (kind === "s3") saveSettings({
       default_backend: $("setBackend").value,
