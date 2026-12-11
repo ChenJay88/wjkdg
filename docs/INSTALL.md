@@ -39,11 +39,41 @@ docker run -d --name wjkdg --restart unless-stopped \
   -e TZ=Asia/Shanghai wjkdg:latest
 ```
 
-### 方式 C：纯 Python
+### 方式 C：纯 Python（不用 Docker）
+
+需要 Python 3.10+。数据目录由环境变量 `DATA_DIR` 指定（不设默认是 `/data`，裸机部署请务必显式指定，否则会写到系统根目录下）：
 
 ```bash
+git clone https://github.com/ChenJay88/wjkdg.git
+cd wjkdg
+python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-DATA_DIR=./data gunicorn -b 0.0.0.0:8000 -w 2 --threads 4 --timeout 300 app:app
+DATA_DIR=./data gunicorn -b 127.0.0.1:8000 -w 2 --threads 4 --timeout 300 app:app
+```
+
+- 前台：`http://localhost:8000`，后台：`http://localhost:8000/admin`。注意纯 Python 监听 **8000**；3003 只是 Docker Compose 映射出来的对外端口。
+- 初始管理员密码在 `./data/admin-password.txt`（首次启动自动生成）。
+- 临时试跑可以 `DATA_DIR=./data python3 app.py`（同样监听 8000），但那是 Flask 自带服务器，只适合本机测试；长期运行请用上面的 gunicorn。
+- 开机自启 / 崩溃重启可用 systemd 守护（把路径和用户改成自己的）：
+
+```ini
+# /etc/systemd/system/wjkdg.service
+[Unit]
+Description=wjkdg file locker
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/wjkdg
+Environment=DATA_DIR=/opt/wjkdg/data
+ExecStart=/opt/wjkdg/.venv/bin/gunicorn -b 127.0.0.1:8000 -w 2 --threads 4 --timeout 300 app:app
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl daemon-reload && sudo systemctl enable --now wjkdg
 ```
 
 ### 反向代理（nginx 示例）
@@ -71,6 +101,7 @@ server {
 
 注意：
 
+- 上面 `proxy_pass` 的 3003 是 Docker 部署的对外端口；**纯 Python 部署请改成 `http://127.0.0.1:8000`**。
 - 前面还套了 Cloudflare 时不用改配置，程序会自动读 `CF-Connecting-IP` 作为真实 IP（用于上传限额和登录限速）。
 - HTTP 请做 301 跳转到 HTTPS。
 
@@ -80,6 +111,7 @@ server {
 2. 打开 `https://你的域名/admin`，用**初始密码**登录。初始密码在首次启动时自动生成，写在数据目录的 `admin-password.txt` 里：
    - Compose 部署：`./data/admin-password.txt`
    - Docker 单命令：`/opt/wjkdg/data/admin-password.txt`
+   - 纯 Python 部署：`$DATA_DIR/admin-password.txt`（按上面示例即 `./data/admin-password.txt`）
 3. 登录后第一时间在后台「修改管理员密码」里改掉它。
 
 ---

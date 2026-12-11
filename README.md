@@ -23,19 +23,30 @@
 
 完整图文步骤见 [安装与使用文档](docs/INSTALL.md)（部署、反代配置、后台设置、五种存储后端的填法、备份升级、常见问题）。
 
+方式一，Docker Compose：
+
 ```bash
+git clone https://github.com/ChenJay88/wjkdg.git
+cd wjkdg
 docker compose up -d --build
 ```
 
 - 前台：http://localhost:3003
 - 后台：http://localhost:3003/admin — 初始密码在 `data/admin-password.txt`（首次启动自动生成），登录后请在后台修改
 
-不用 Docker 时：
+方式二，纯 Python（不用 Docker，Python 3.10+）：
 
 ```bash
+git clone https://github.com/ChenJay88/wjkdg.git
+cd wjkdg
+python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-DATA_DIR=./data gunicorn -b 0.0.0.0:8000 -w 2 --threads 4 app:app
+DATA_DIR=./data gunicorn -b 127.0.0.1:8000 -w 2 --threads 4 --timeout 300 app:app
 ```
+
+- 前台：http://localhost:8000（注意纯 Python 是 **8000** 端口，Docker Compose 对外才是 3003）
+- 后台：http://localhost:8000/admin — 初始密码同样在 `data/admin-password.txt`
+- 临时试跑也可以 `DATA_DIR=./data python3 app.py`（同样监听 8000）；长期运行请用上面的 gunicorn，并用 systemd 等方式守护进程，详见安装文档
 
 生产环境建议在前面加一层 nginx/Caddy 反向代理并启用 HTTPS
 （WebCrypto 只在 HTTPS 或 localhost 下可用）。`client_max_body_size` 需不小于后台设置的文件上限。
