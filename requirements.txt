@@ -1,2 +1,3 @@
 flask>=3,<4
 gunicorn>=22,<24
+paramiko>=3,<6

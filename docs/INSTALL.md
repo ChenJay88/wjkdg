@@ -55,7 +55,7 @@ server {
 
     # 证书路径略（可用 acme.sh / certbot 申请）
 
-    client_max_body_size 520m;   # 必须 ≥ 后台里设置的单文件上限
+    client_max_body_size 10240m;  # 必须 ≥ 后台里设置的单文件上限
 
     location / {
         proxy_pass http://127.0.0.1:3003;
@@ -121,7 +121,7 @@ server {
 | 设置 | 说明 | 默认 |
 |---|---|---|
 | 允许上传 | 总开关。关掉后前台不能寄件，取件不受影响 | 开 |
-| 单个文件大小上限 | 1–500 MB（500 MB 是程序硬上限） | 100 MB |
+| 单个文件大小上限 | 1–10240 MB（10 GB 是程序硬上限） | 100 MB |
 | 文字长度上限 | 单件文字的最大字数 | 200000 |
 | 在存总件数上限 | 0 = 不限。达到后新的上传会被拒绝（提示柜子已满） | 0 |
 | 每个 IP 每天上传上限 | 0 = 不限。按真实 IP 计数 | 0 |
@@ -136,21 +136,28 @@ server {
 
 **S3 兼容对象存储**（AWS S3 / Cloudflare R2 / MinIO / 阿里云 OSS / 腾讯云 COS）：
 
+后台有「服务商预设」下拉，选完自动填 Endpoint / Region / 寻址方式，
+再把占位值改成你的即可。各字段含义：
+
 | 字段 | 填法 |
 |---|---|
 | Endpoint | AWS 留空；其他服务商填它的 S3 兼容地址 |
 | Bucket | 桶名，需提前在服务商那边建好 |
-| Region | AWS 填桶所在区域（如 `ap-northeast-1`）；R2 填 `auto` |
+| Region | AWS/OSS/COS 填桶所在区域；R2 填 `auto`；MinIO 填 `us-east-1` |
 | 对象前缀目录 | 桶内子目录名，如 `wjkdg` |
-| Access Key / Secret Key | 服务商控制台生成的密钥对 |
-| Path-style 寻址 | MinIO 必须勾选；R2 建议勾选；AWS 不勾（虚拟主机方式） |
+| Access Key / Secret Key | 服务商控制台生成的密钥对（建议子账号，只授权这个桶） |
+| Path-style 寻址 | MinIO 必须勾选；R2 建议勾选；AWS / OSS / COS 不勾（虚拟主机方式） |
 
 示例：
 
 - **Cloudflare R2**：Endpoint `https://<账户ID>.r2.cloudflarestorage.com`，Region `auto`，Path-style 勾选
-- **AWS S3**：Endpoint 留空，Region 填实际区域，Path-style 不勾
+- **AWS S3**：Endpoint 留空，Region 填实际区域（如 `ap-northeast-1`），Path-style 不勾
 - **MinIO**：Endpoint `https://minio.example.com`（或内网 `http://minio:9000`），Region `us-east-1`，Path-style 勾选
-- **阿里云 OSS / 腾讯云 COS**：Endpoint 和 Region 按服务商「S3 兼容」文档填，先点测试连接验证，不通就切换 Path-style 勾选状态再试
+- **阿里云 OSS**：Endpoint `https://oss-<地域>.aliyuncs.com`（如 `oss-cn-hangzhou`），Region 填地域（如 `cn-hangzhou`），Path-style 不勾
+- **腾讯云 COS**：Endpoint `https://cos.<地域>.myqcloud.com`（如 `cos.ap-guangzhou`），Region 填地域（如 `ap-guangzhou`），Path-style 不勾
+
+大于 64 MB 的件会自动用 S3 multipart 分片上传，所以单件 10 GB 也能存
+（S3 单次 PUT 上限是 5 GB）。
 
 **WebDAV**（Nextcloud / 群晖 / Alist）：
 
@@ -165,6 +172,37 @@ server {
 - **Nextcloud**：地址 `https://cloud.example.com/remote.php/dav/files/<用户名>`，子目录如 `快递柜`
 - **群晖**：先在套件中心启用 WebDAV Server，地址 `https://NAS地址:5006/<共享文件夹名>`
 - **Alist**：地址 `https://alist.example.com/dav/<挂载路径>`
+
+Basic 和 Digest 两种认证都支持，地址重定向（如 http 跳 https、目录补斜杠）
+也会自动跟随。
+
+**FTP / FTPS**：
+
+| 字段 | 填法 |
+|---|---|
+| 主机 / 端口 | 如 `ftp.example.com`，端口默认 21 |
+| 存放子目录 | 相对登录目录的子目录名，如 `wjkdg`（不存在会自动建） |
+| 用户名 / 密码 | 用户名留空 = 匿名登录 |
+| FTPS 显式 TLS | 服务器支持 AUTH TLS 时勾选（推荐，明文 FTP 密码会被窃听） |
+
+**SFTP**（任意 SSH 服务器，Docker 镜像已内置 paramiko）：
+
+| 字段 | 填法 |
+|---|---|
+| 主机 / 端口 | 如 `server.example.com`，端口默认 22 |
+| 存放子目录 | 相对登录目录的子目录名，如 `wjkdg`（不存在会自动建） |
+| 用户名 / 密码 | SSH 账号密码（暂不支持密钥登录，建议建专用低权限账号） |
+
+SFTP 首次连接会自动接受服务器主机密钥（不做指纹校验）；存的只是密文，
+但请确保主机地址填的是你自己的服务器。
+
+**通用说明**：
+
+- 无论存到哪个后端，上传都先在本机临时目录拼装、取件时经本机流式转发
+  （不占内存），本机临时空间要够放下最大的单件；本机磁盘空闲保护只在
+  默认后端为本机时生效。
+- 各后端的密码/密钥只存服务器数据库，后台只显示「是否已设置」；
+  想删掉已保存的密钥，勾选对应「清除已保存的…」再保存。
 
 ### 4. 文件列表
 
@@ -195,7 +233,7 @@ tar czf wjkdg-backup-$(date +%F).tar.gz data/
 docker compose start
 ```
 
-用 S3/WebDAV 后端时，`data/` 里只有数据库——**数据库和对象存储要一起备份**，丢了数据库，桶里的密文也找不到对应的取件码。
+用远程后端（S3/WebDAV/FTP/SFTP）时，`data/` 里只有数据库——**数据库和远程存储要一起备份**，丢了数据库，远程的密文也找不到对应的取件码。
 
 ### 升级
 
@@ -220,13 +258,18 @@ docker compose up -d --build
 几乎都是没上 HTTPS。WebCrypto 只在 HTTPS 或 `localhost` 下可用，给域名配好证书并强制跳转 HTTPS。
 
 **上传大文件报 413**
-两处限制取更小值：nginx 的 `client_max_body_size` 和后台「单个文件大小上限」。把 nginx 的值调到不小于后台设置（示例里是 520m）。
+两处限制取更小值：nginx 的 `client_max_body_size` 和后台「单个文件大小上限」。把 nginx 的值调到不小于后台设置（示例里是 10240m）。
 
 **后台登录提示「尝试次数太多」**
 同一 IP 连续输错 10 次会锁定 10 分钟。等一会儿再试；如果前面套了代理/CDN，确认真实 IP 头有传进来（见反代示例），否则所有访客共用一个计数。
 
 **S3 测试连接失败**
 依次检查：Bucket 是否已建、密钥是否有该桶的读写权限、Region 是否正确、Path-style 勾选状态与服务商要求是否一致。报错信息会显示服务商返回的原始错误。
+
+**WebDAV / FTP / SFTP 测试连接失败**
+报错信息会显示具体原因。常见：WebDAV 地址少了路径段或应用密码没开；
+FTP 被动模式端口被防火墙挡（在 FTP 服务器侧放行被动端口段）；
+SFTP 账号只有 shell 权限没开 sftp 子系统。
 
 **取件提示「没有这个取件码」**
 码输错（注意没有 I/L/O/U/0/1 这几个字符）、已过期被清理、或阅后即焚件已经被取走，都会是这个提示。
