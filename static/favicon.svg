@@ -1,20 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect x="16" y="16" width="480" height="480" rx="96" fill="#23272e"/>
-  <!-- locker doors, 2x2 grid -->
-  <g>
-    <rect x="72" y="72" width="168" height="168" rx="18" fill="#e8e8e6"/>
-    <rect x="272" y="72" width="168" height="168" rx="18" fill="#f0b429"/>
-    <rect x="72" y="272" width="168" height="168" rx="18" fill="#e8e8e6"/>
-    <rect x="272" y="272" width="168" height="168" rx="18" fill="#e8e8e6"/>
-  </g>
-  <!-- door handles -->
-  <g fill="#23272e">
-    <rect x="204" y="140" width="14" height="44" rx="7" opacity="0.55"/>
-    <rect x="404" y="140" width="14" height="44" rx="7" opacity="0.55"/>
-    <rect x="204" y="340" width="14" height="44" rx="7" opacity="0.55"/>
-    <rect x="404" y="340" width="14" height="44" rx="7" opacity="0.55"/>
-  </g>
-  <!-- keyhole on the highlighted door -->
-  <circle cx="356" cy="146" r="17" fill="#23272e"/>
-  <path d="M348 156 L364 156 L370 190 L342 190 Z" fill="#23272e"/>
+  <rect x="14" y="14" width="484" height="484" rx="110" fill="#FFD93D" stroke="#22252D" stroke-width="28"/>
+  <rect x="72" y="72" width="168" height="168" rx="40" fill="#FF6B9D" stroke="#22252D" stroke-width="26"/>
+  <rect x="272" y="72" width="168" height="168" rx="40" fill="#FFFFFF" stroke="#22252D" stroke-width="26"/>
+  <rect x="72" y="272" width="168" height="168" rx="40" fill="#FFFFFF" stroke="#22252D" stroke-width="26"/>
+  <rect x="272" y="272" width="168" height="168" rx="40" fill="#2EC4B6" stroke="#22252D" stroke-width="26"/>
+  <circle cx="356" cy="340" r="24" fill="#22252D"/>
+  <rect x="345" y="352" width="22" height="46" rx="11" fill="#22252D"/>
 </svg>
